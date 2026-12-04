@@ -62,7 +62,10 @@
       .capabilities { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 27px 0 0; padding: 0; list-style: none; }
       .capabilities li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.7); color: var(--text); font-size: 12px; font-weight: 650; }
       .showcase { margin: 47px auto 0; max-width: 1000px; }
-      .showcase-stage { padding: clamp(10px, 3vw, 34px); border: 1px solid #dbe6f5; border-radius: 16px; background: radial-gradient(ellipse at 50% 0%, #fff, transparent 68%), linear-gradient(150deg, #eaf2ff, #f3f7fd 75%); }
+      .showcase-stage { padding: clamp(12px, 2.7vw, 30px); border: 1px solid #dbe6f5; border-radius: 18px; background: radial-gradient(ellipse at 55% 0%, #fff, transparent 72%), linear-gradient(155deg, #e6eeff, #f0f5fd 72%); }
+      .showcase-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; text-align: left; color: var(--blue-dark); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+      .showcase-label span { padding: 3px 8px; border: 1px solid #cbdaf5; border-radius: 99px; background: #f6f9ff; }
+      .showcase-preview { display: block; border-radius: 10px; }
       .showcase-stage-dark { border-color: #d3def0; background: radial-gradient(ellipse at 50% 0%, #eaf2ff, transparent 72%), linear-gradient(150deg, #c9d9f1, #e5edf9 75%); }
       .showcase img { display: block; width: 100%; height: auto; border: 1px solid #cfd9e7; border-radius: 10px; background: white; box-shadow: 0 18px 48px rgba(35, 57, 91, .1); }
       .showcase figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
@@ -158,8 +161,11 @@
           <li>HTTP + gRPC</li><li>Git-native</li><li>CLI + MCP</li><li>Native desktop</li><li>Large response streaming</li>
         </ul>
         <figure class="showcase">
-          <div class="showcase-stage"><img src="product-light.webp" width="1890" height="980" alt="API Client Reborn's light theme showing an HTTP request, collection sidebar and streamed response." fetchpriority="high" /></div>
-          <figcaption>Light theme · HTTP streaming response. Response details are redacted.</figcaption>
+          <div class="showcase-stage">
+            <p class="showcase-label"><span>HTTP</span> Request and response</p>
+            <a class="showcase-preview" href="workspace-http.webp" aria-label="Open full-size HTTP workspace preview"><img src="workspace-http.webp" width="2440" height="1240" alt="API Client Reborn in light mode, with a saved GET request, query parameters and a JSON response side by side." fetchpriority="high" /></a>
+          </div>
+          <figcaption>Actual interface shown with sample data.</figcaption>
         </figure>
       </section>
 
@@ -176,15 +182,18 @@
         </div>
       </section>
 
-      <section class="shell section" aria-labelledby="appearance-title">
+      <section class="shell section" aria-labelledby="stream-demo-title">
         <div class="section-heading">
-          <div class="kicker">Your workspace, your way</div>
-          <h2 id="appearance-title">Light when you want it. Dark when you don't.</h2>
-          <p>Use the theme that feels right while you build requests and inspect responses.</p>
+          <div class="kicker">Streaming preview</div>
+          <h2 id="stream-demo-title">See events as they arrive.</h2>
+          <p>Inspect event types, IDs and payloads in the Stream tab. Auto-scroll as events arrive, or turn it off to inspect one in place.</p>
         </div>
         <figure class="showcase">
-          <div class="showcase-stage showcase-stage-dark"><img src="product-dark.webp" width="1890" height="980" alt="API Client Reborn's dark theme showing the same HTTP streaming workspace." loading="lazy" decoding="async" /></div>
-          <figcaption>Dark theme · The same workspace, with response details redacted.</figcaption>
+          <div class="showcase-stage showcase-stage-dark">
+            <p class="showcase-label"><span>SSE</span> Stream event log</p>
+            <a class="showcase-preview" href="workspace-stream.webp" aria-label="Open full-size streaming workspace preview"><img src="workspace-stream.webp" width="2440" height="1240" alt="API Client Reborn in dark mode, with a server-sent events request and its event log showing event IDs and sample payloads." loading="lazy" decoding="async" /></a>
+          </div>
+          <figcaption>Dark theme · Sample events shown in the actual Stream tab.</figcaption>
         </figure>
       </section>
 
