@@ -5,7 +5,7 @@
 <h1 align="center">API Client Reborn</h1>
 
 <p align="center">
-  <strong>API development, without the baggage.</strong>
+  <strong>A fast API client for humans and AI agents.</strong>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 ---
 
-API Client Reborn is a lightweight, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, version collections alongside your code, and connect coding agents to the same workspace. It’s open source (MIT) and runs on macOS, Windows, and Linux.
+API Client Reborn is a Rust-powered, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, save them as readable files, and let Git, shell scripts, and coding agents use the same workspace. It’s open source (MIT) and runs on macOS, Windows, and Linux.
 
 - **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.1 universal macOS installer](https://github.com/theankitgaurav/api-client-reborn/releases/expanded_assets/v0.15.1) is 17.4 MB.
 - **Large responses, responsive UI.** Write large HTTP responses and gRPC stream data to disk, and inspect a bounded preview instead of rendering the entire payload in the app.
@@ -78,6 +78,17 @@ For system prerequisites, distribution instructions, and code signing informatio
 Use the command palette with <kbd>⌘</kbd>+<kbd>K</kbd> (Windows/Linux: <kbd>Ctrl</kbd>+<kbd>K</kbd>), or see the [keyboard shortcuts](#-keyboard-shortcuts).
 
 ---
+
+## 🔁 A Repeatable Workflow
+
+API Client Reborn keeps the same request useful at every stage of API work:
+
+1. **Build** a request in the desktop app and inspect the response.
+2. **Keep** it as a readable `.curl`, `.grpcurl`, or `.grpc` file beside the code it supports.
+3. **Review** changes with Git and share the request without exporting a proprietary workspace.
+4. **Run** it from an exported shell script or let an AI agent discover and execute it through MCP.
+
+The result is one local workspace that works for people, automation, and agents.
 
 ## ✨ Features
 
@@ -265,28 +276,6 @@ Press <kbd>?</kbd> or <kbd>⌘</kbd> + <kbd>/</kbd> anywhere in the application 
 | **Toggle Workspace Sidebar** | <kbd>⌘</kbd> + <kbd>\\</kbd> | <kbd>Ctrl</kbd> + <kbd>\\</kbd> |
 | **Close Modal / Dismiss** | <kbd>Esc</kbd> | <kbd>Esc</kbd> |
 | **Keyboard Cheatsheet** | <kbd>⌘</kbd> + <kbd>/</kbd> or <kbd>?</kbd> | <kbd>Ctrl</kbd> + <kbd>/</kbd> or <kbd>?</kbd> |
-
----
-
-## 🤖 Automated CI/CD Release Pipeline
-
-A GitHub Actions automated release pipeline is configured in [`.github/workflows/release.yml`](.github/workflows/release.yml).
-
-### Publishing a New Release
-1. Update version numbers in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, and add release notes to `CHANGELOG.md`.
-2. Commit and tag the release:
-   ```bash
-   git commit -am "chore: release v0.5.0"
-   git tag v0.5.0
-   git push origin main v0.5.0
-   ```
-3. GitHub Actions will automatically:
-   - Build macOS Universal binary (`.dmg`).
-   - Build Windows installer (`.exe`, `.msi`).
-   - Build Linux packages (`.deb`, `.AppImage`).
-   - Run verification checks and test suites.
-   - Keep the release as a draft until every platform succeeds and the signed updater metadata and assets are validated, then publish it.
-   - If a build or validation fails, leave the draft unpublished; fix the failure and rerun the workflow.
 
 ---
 
