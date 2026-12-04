@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="theme-color" content="#f5f2e8" />
     <meta name="description" content="API Client Reborn is a local-first desktop API client built with Rust. Send HTTP and gRPC requests, keep collections in Git, and connect coding agents through MCP." />
     <link rel="canonical" href="https://theankitgaurav.github.io/api-client-reborn/" />
     <meta property="og:type" content="website" />
@@ -20,111 +20,138 @@
     <style>
       :root {
         color-scheme: light;
-        --bg: #f7f9fc;
-        --surface: #fff;
-        --ink: #171f30;
-        --text: #4c596b;
-        --muted: #64748b;
-        --line: #e0e7f0;
-        --blue: #255ed7;
-        --blue-dark: #1948ae;
-        --blue-soft: #edf4ff;
-        --code: #17283f;
+        --paper: #f5f2e8;
+        --surface: #fbf9f1;
+        --ink: #121f2d;
+        --text: #3d4e5f;
+        --muted: #4d5e6d;
+        --line: #c8cbd0;
+        --blue: #1558b9;
+        --blue-dark: #153f80;
+        --night: #101d2d;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.16' d='M0 0h192v192H0z'/%3E%3C/svg%3E");
+        --grid: linear-gradient(90deg, #5280bf24 1px, transparent 1px), linear-gradient(#5280bf24 1px, transparent 1px);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
-      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
       a { color: inherit; }
-      a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #3478ff; outline-offset: 4px; border-radius: 3px; }
-      .shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+      :focus-visible { outline: 3px solid #2c71d7; outline-offset: 4px; }
+      .shell { width: min(1180px, calc(100% - 80px)); margin-inline: auto; }
       .skip { position: absolute; z-index: 5; top: -60px; left: 16px; padding: 8px 12px; background: var(--ink); color: white; }
       .skip:focus { top: 8px; }
-      .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
-      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -.025em; text-decoration: none; white-space: nowrap; }
-      .brand img { width: 30px; height: 30px; }
-      .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
+      .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+      .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 750; letter-spacing: -.03em; text-decoration: none; white-space: nowrap; }
+      .brand img { width: 29px; height: 29px; }
+      .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 650; }
       .nav-links a, .footer a { text-decoration: none; }
       .nav-links a:hover, .footer a:hover, .text-link:hover { color: var(--blue); }
-      .nav-links .nav-cta { padding: 9px 14px; border: 1px solid #cbd9ee; border-radius: 7px; color: var(--blue-dark); background: white; }
-      .hero { padding: 91px 0 74px; text-align: center; }
-      .eyebrow, .kicker { color: var(--blue-dark); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-      .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid #d5e3f8; border-radius: 99px; background: var(--blue-soft); }
-      .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+      .nav-links .nav-cta { padding: 8px 13px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue-dark); }
+      .hero-field {
+        border-block: 1px solid var(--line);
+        background: var(--grain), radial-gradient(ellipse at 94% 14%, #cfe0f6 0%, transparent 58%), linear-gradient(165deg, #f8f5e9 26%, #ebedea 76%);
+      }
+      .hero { padding: clamp(44px, 6.5vw, 94px) 0 38px; }
+      .hero-intro { display: grid; grid-template-columns: 1.55fr 1fr; align-items: end; gap: 34px; }
+      .hero-content { min-width: 0; }
+      .eyebrow, .kicker { color: var(--blue-dark); font: 700 12px/1.5 var(--mono); letter-spacing: .085em; text-transform: uppercase; }
+      .eyebrow { display: inline-flex; align-items: center; gap: 9px; }
+      .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--blue); transform: rotate(45deg); }
       h1, h2, h3 { color: var(--ink); }
-      h1 { max-width: 800px; margin: 23px auto 20px; font-size: clamp(43px, 6.4vw, 72px); line-height: 1.03; letter-spacing: -.06em; }
+      h1 { margin: 19px 0 19px; font-size: clamp(50px, 5.8vw, 88px); font-weight: 760; line-height: .98; letter-spacing: -.073em; }
       h1 span { color: var(--blue); }
-      .hero-copy { max-width: 650px; margin: 0 auto; font-size: clamp(17px, 2vw, 19px); color: var(--text); }
-      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 29px; }
-      .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 10px 17px; border: 1px solid #cdd8e8; border-radius: 7px; background: white; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
-      .button:hover { border-color: #9fb6da; background: #f8fbff; }
+      .hero-copy { max-width: 520px; margin: 0; font-size: clamp(16px, 1.6vw, 19px); }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+      .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 9px 15px; border: 1px solid #a7b3c2; border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+      .arrow-external { display: inline-block; width: .78em; height: .78em; vertical-align: -.01em; background: currentColor; clip-path: polygon(25% 0, 100% 0, 100% 75%, 85% 75%, 85% 25%, 11% 100%, 0 89%, 75% 15%, 25% 15%); }
+      .button:hover { border-color: var(--blue); color: var(--blue-dark); }
       .button.primary { border-color: var(--blue); background: var(--blue); color: white; }
       .button.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
-      .capabilities { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 27px 0 0; padding: 0; list-style: none; }
-      .capabilities li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.7); color: var(--text); font-size: 12px; font-weight: 650; }
-      .showcase { margin: 47px auto 0; max-width: 1000px; }
-      .showcase-stage { padding: clamp(12px, 2.7vw, 30px); border: 1px solid #dbe6f5; border-radius: 18px; background: radial-gradient(ellipse at 55% 0%, #fff, transparent 72%), linear-gradient(155deg, #e6eeff, #f0f5fd 72%); }
-      .showcase-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; text-align: left; color: var(--blue-dark); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-      .showcase-label span { padding: 3px 8px; border: 1px solid #cbdaf5; border-radius: 99px; background: #f6f9ff; }
-      .showcase-preview { display: block; border-radius: 10px; }
-      .showcase-stage-dark { border-color: #d3def0; background: radial-gradient(ellipse at 50% 0%, #eaf2ff, transparent 72%), linear-gradient(150deg, #c9d9f1, #e5edf9 75%); }
-      .showcase img { display: block; width: 100%; height: auto; border: 1px solid #cfd9e7; border-radius: 10px; background: white; box-shadow: 0 18px 48px rgba(35, 57, 91, .1); }
-      .showcase figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
-      .section { padding: 86px 0; border-top: 1px solid var(--line); }
-      .section-heading { max-width: 680px; margin-bottom: 33px; }
-      .section-heading h2, .split h2, .closing h2 { margin: 10px 0 14px; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.045em; }
+      .signal-map { min-width: 0; margin-bottom: 4px; border-block: 1px solid #1558b943; }
+      .signal-map svg { display: block; width: 100%; height: auto; }
+      .capabilities { display: flex; flex-wrap: wrap; gap: 9px 24px; margin: 34px 0 0; padding: 13px 0; border-top: 1px solid #8597ac80; list-style: none; }
+      .capabilities li { color: var(--blue-dark); font: 650 11px/1.4 var(--mono); letter-spacing: .045em; text-transform: uppercase; }
+      .capabilities li::before { content: "+"; margin-right: 6px; color: var(--blue); }
+      .showcase { margin: 0; min-width: 0; }
+      .showcase-stage { padding: 14px clamp(11px, 3.4vw, 48px) clamp(12px, 3.4vw, 46px); border: 1px solid #384f68; border-radius: 7px; background: var(--grain), var(--grid), radial-gradient(ellipse at 48% 13%, #284f76, #101d2d 76%); background-size: auto, 18px 18px, 18px 18px, auto; }
+      .showcase-stage-dark { background: var(--grain), var(--grid), radial-gradient(ellipse at 65% 18%, #203c62, #101d2d 80%); background-size: auto, 18px 18px, 18px 18px, auto; }
+      .showcase-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 12px; color: #d2e0ef; font: 12px/1.5 var(--mono); }
+      .showcase-label span { color: #aad1ff; font-weight: 750; letter-spacing: .035em; }
+      .showcase-preview { display: block; border-radius: 6px; }
+      .showcase-preview:focus-visible { outline-color: #b9deff; }
+      .showcase img { display: block; width: 100%; height: auto; border: 1px solid #7593b0; border-radius: 6px; background: #eef1f5; box-shadow: 0 12px 40px #080e1b8c; }
+      .showcase figcaption { margin-top: 8px; color: var(--muted); font: 11px/1.6 var(--mono); }
+      .section { padding-block: clamp(55px, 7vw, 104px); border-top: 1px solid var(--line); }
+      #features { border-top: 0; }
+      .section-heading { max-width: 680px; margin-bottom: 32px; }
+      .section-heading h2, .split h2, .closing h2 { margin: 10px 0 13px; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.01; letter-spacing: -.06em; text-wrap: balance; }
       .section-heading p, .split p, .closing p { margin: 0; }
-      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-      .card { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
-      .card-number { color: var(--blue); font: 700 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
-      .card h3 { margin: 18px 0 8px; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
+      .card { min-width: 0; padding: 25px clamp(16px, 2.25vw, 34px); }
+      .card + .card { border-inline-start: 1px solid var(--line); }
+      .card-number { color: var(--blue); font: 700 12px/1.5 var(--mono); }
+      .card h3 { margin: 19px 0 7px; font-size: 21px; line-height: 1.2; letter-spacing: -.04em; }
       .card p { margin: 0; font-size: 14px; }
-      .split { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 72px; }
+      .stream-section { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(25px, 4vw, 65px); align-items: center; }
+      .stream-section .section-heading { margin: 0; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 5vw, 78px); }
+      .split-copy, .code-panel { min-width: 0; }
       .split-copy p + p { margin-top: 14px; }
-      .text-link { display: inline-block; margin-top: 20px; color: var(--blue-dark); font-size: 14px; font-weight: 700; text-decoration: none; }
-      .code-panel { overflow: hidden; min-width: 0; border: 1px solid #d5dfed; border-radius: 9px; background: #fff; box-shadow: 0 12px 32px rgba(35, 57, 91, .05); }
-      .panel-header { padding: 12px 17px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 650; }
-      pre { overflow-x: auto; margin: 0; padding: 22px; color: var(--code); font: 13px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; }
-      .comment { color: #64748b; }
+      .text-link { display: inline-block; margin-top: 18px; color: var(--blue-dark); font-size: 14px; font-weight: 750; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      .code-panel { overflow: hidden; border: 1px solid #aebdcd; border-radius: 6px; background: var(--surface); }
+      .panel-header { padding: 11px 16px; border-bottom: 1px solid #b8c4d0; color: var(--blue-dark); background: #e4edf6; font: 650 12px/1.5 var(--mono); }
+      pre { overflow-x: auto; margin: 0; padding: 20px; color: var(--ink); font: 13px/1.85 var(--mono); tab-size: 2; }
+      pre:focus-visible { outline-offset: -3px; }
+      .comment { color: var(--muted); }
       .code-accent { color: var(--blue-dark); }
-      .agent-section { background: #edf4ff; border-block: 1px solid #dce8f8; }
+      .agent-section { color: #cbd9e7; background: var(--grain), var(--grid), radial-gradient(ellipse at 88% 0%, #233c5c, var(--night) 77%); background-size: auto, 24px 24px, 24px 24px, auto; }
       .agent-section .section { border: 0; }
-      .agent-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
-      .agent-tools li { padding: 4px 8px; border: 1px solid #cedef5; border-radius: 5px; background: #fff; color: var(--blue-dark); font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .agent-section :is(h2, pre) { color: #f5f6f9; }
+      .agent-section :is(.kicker, .text-link, .panel-header) { color: #a9d2ff; }
+      .agent-section .text-link:hover { color: white; }
+      .agent-section .code-panel { border-color: #547091; background: #101a29; }
+      .agent-section .panel-header { border-color: #405575; background: #1a2a40; }
+      .agent-section .comment { color: #a5b8ce; }
+      .agent-tools { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0 0; padding: 0; list-style: none; }
+      .agent-tools li { padding: 3px 7px; border: 1px solid #557699; border-radius: 3px; background: #16283d; color: #c9e2ff; font: 12px/1.6 var(--mono); }
       .feature-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; }
-      .feature-item { padding: 19px 0; border-top: 1px solid var(--line); }
-      .feature-item h3 { margin: 0 0 5px; font-size: 15px; }
+      .feature-item { padding: 18px 0; border-top: 1px solid var(--line); }
+      .feature-item h3 { margin: 0 0 4px; font-size: 17px; }
       .feature-item p { margin: 0; font-size: 14px; }
       .platforms .card { display: flex; flex-direction: column; }
-      .platforms .card h3 { margin-top: 4px; }
-      .platforms .text-link { margin-top: auto; padding-top: 20px; }
-      th { color: var(--ink); font-weight: 700; }
-      .note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
-      .closing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; padding: 42px; border: 1px solid #d6e4f8; border-radius: 10px; background: var(--blue-soft); }
-      .closing h2 { margin-top: 8px; }
-      .closing .actions { justify-content: flex-start; margin: 0; }
-      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 33px 0 42px; border-top: 1px solid var(--line); font-size: 13px; }
-      .footer p { margin: 8px 0 0; color: var(--muted); }
+      .platforms .card h3 { margin-top: 0; }
+      .platforms .text-link { margin-top: auto; padding-top: 17px; }
+      .note { margin: 15px 0 0; color: var(--muted); font-size: 13px; }
+      .closing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: clamp(24px, 4vw, 48px); border: 1px solid #aabdd2; border-radius: 6px; background: var(--grain), linear-gradient(115deg, #eef0e7, #d8e7fa); }
+      .closing .actions { margin: 0; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 28px 0 39px; border-top: 1px solid var(--line); font-size: 13px; }
+      .footer p { margin: 7px 0 0; color: var(--muted); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
-      @media (max-width: 800px) {
-        .hero { padding-top: 70px; }
-        .grid { grid-template-columns: repeat(2, 1fr); }
-        .split { grid-template-columns: 1fr; gap: 28px; }
-        .closing { grid-template-columns: 1fr; }
+      @media (max-width: 1000px) {
+        .shell { width: calc(100% - 48px); }
+        .hero-intro { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 22px; }
       }
-      @media (max-width: 600px) {
+      @media (max-width: 850px) {
+        .hero-intro, .split, .stream-section, .closing { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        .signal-map { display: none; }
+        .hero-content { max-width: 680px; }
+        .closing h2, .split h2 { text-wrap: initial; }
+      }
+      @media (max-width: 620px) {
         .shell { width: calc(100% - 32px); }
-        .nav { min-height: 66px; }
-        .nav-links { gap: 10px; }
+        .nav { min-height: 60px; gap: 8px; }
         .nav-links a:not(.nav-cta) { display: none; }
-        .hero { padding: 57px 0 60px; }
-        .hero-copy { font-size: 16px; }
-        .showcase { margin-top: 36px; }
-        .section { padding: 65px 0; }
+        .nav-links .nav-cta { padding-inline: 8px; }
+        h1 { font-size: clamp(35px, 9.65vw, 57px); }
+        .hero { padding-top: 47px; padding-bottom: 26px; }
+        .capabilities { gap: 7px 12px; margin-top: 27px; }
+        .showcase-label { font-size: 10px; }
         .grid, .feature-list { grid-template-columns: 1fr; }
-        .card { padding: 20px; }
-        .closing { padding: 25px; }
+        .card { padding-inline: 1px; }
+        .card + .card { border-inline-start: 0; border-top: 1px solid var(--line); }
         .footer { flex-direction: column; }
-        pre { padding: 17px; font-size: 12px; }
+        pre { padding: 15px; font-size: 12px; }
       }
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
@@ -138,30 +165,74 @@
         <a href="#local-first">Workflows</a>
         <a href="#mcp">AI agents</a>
         <a href="https://github.com/theankitgaurav/api-client-reborn">GitHub</a>
-        <a class="nav-cta" href="#download">Download <span aria-hidden="true">↗</span></a>
+        <a class="nav-cta" href="#download">Download <span class="arrow-external" aria-hidden="true"></span></a>
       </nav>
     </header>
 
     <main id="top">
+      <div class="hero-field">
       <section class="shell hero" aria-labelledby="hero-title">
-        <div class="eyebrow">Open source · Cross-platform</div>
-        <h1 id="hero-title">API development,<br /><span>without the baggage.</span></h1>
-        <p class="hero-copy">Send HTTP and gRPC requests with a lightweight desktop client built with Rust. Keep your collections in Git and let your coding agent use the same workspace.</p>
-        <div class="actions">
-          <a class="button primary" href="#download">Download <span aria-hidden="true">↓</span></a>
-          <a class="button" href="https://github.com/theankitgaurav/api-client-reborn">Explore on GitHub <span aria-hidden="true">↗</span></a>
+        <div class="hero-intro">
+          <div class="hero-content">
+            <div class="eyebrow">Open source · Cross-platform</div>
+            <h1 id="hero-title">API development,<br /> <span>without the baggage.</span></h1>
+            <p class="hero-copy">Send HTTP and gRPC requests with a lightweight desktop client built with Rust. Keep your collections in Git and let your coding agent use the same workspace.</p>
+            <div class="actions">
+              <a class="button primary" href="#download">Download <span aria-hidden="true">↓</span></a>
+              <a class="button" href="https://github.com/theankitgaurav/api-client-reborn">Explore on GitHub <span class="arrow-external" aria-hidden="true"></span></a>
+            </div>
+          </div>
+          <div class="signal-map" aria-hidden="true">
+            <svg viewBox="0 0 410 260" fill="none" focusable="false">
+              <defs>
+                <pattern id="draft-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M20 0H0v20" stroke="#1658b9" stroke-opacity=".17" />
+                </pattern>
+                <linearGradient id="signal-fade" x1="0" y1="0" x2="410" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1558b9" stop-opacity=".03" />
+                  <stop offset=".36" stop-color="#1558b9" stop-opacity=".43" />
+                  <stop offset="1" stop-color="#1558b9" stop-opacity=".82" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="408" height="258" fill="url(#draft-grid)" />
+              <path d="M20 28h20m-10-10v20M370 230h20m-10-10v20" stroke="#1558b9" stroke-opacity=".5" />
+              <g stroke="url(#signal-fade)">
+                <path d="M1 83h98c43 0 46 95 108 95s99-131 202-131"/>
+                <path d="M1 94h100c46 0 48 83 106 83S312 62 409 62"/>
+                <path d="M1 105h103c51 0 50 71 103 71S318 77 409 77"/>
+                <path d="M1 116h106c54 0 48 59 100 59s117-83 202-83"/>
+                <path d="M1 127h108c56 0 51 47 98 47s123-67 202-67"/>
+                <path d="M1 138h109c57 0 56 35 97 35s129-51 202-51"/>
+                <path d="M1 149h112c59 0 56 23 94 23s135-35 202-35"/>
+                <path d="M1 161h114c59 0 58 10 92 10s141-19 202-19"/>
+                <path d="M1 172h116c60 0 63-3 90-3s147-2 202-2"/>
+                <path d="M1 183h118c60 0 63-15 88-15s153 14 202 14"/>
+                <path d="M1 194h118c60 0 70-27 88-27s159 30 202 30"/>
+              </g>
+              <path d="M1 116h106c54 0 48 59 100 59s117-83 202-83" stroke="#1558b9" stroke-width="2.4"/>
+              <circle cx="207" cy="175" r="12" stroke="#1558b9" stroke-opacity=".48"/>
+              <circle cx="207" cy="175" r="4" fill="#1558b9"/>
+              <path d="M207 188v36h55" stroke="#1558b9" stroke-opacity=".55"/>
+              <g fill="#24528d" font-family="ui-monospace,monospace" font-size="11" letter-spacing="1">
+                <text x="44" y="32">01 / REQUEST</text>
+                <text x="270" y="32">02 / RESPONSE</text>
+                <text x="270" y="228">RUST CORE</text>
+              </g>
+            </svg>
+          </div>
         </div>
         <ul class="capabilities" aria-label="Key capabilities">
           <li>HTTP + gRPC</li><li>Git-native</li><li>CLI + MCP</li><li>Native desktop</li><li>Large response streaming</li>
         </ul>
         <figure class="showcase">
           <div class="showcase-stage">
-            <p class="showcase-label"><span>HTTP</span> Request and response</p>
+            <p class="showcase-label"><span>FIG. 01 / HTTP</span> Request and response</p>
             <a class="showcase-preview" href="workspace-http.webp" aria-label="Open full-size HTTP workspace preview"><img src="workspace-http.webp" width="2440" height="1240" alt="API Client Reborn in light mode, with a saved GET request, query parameters and a JSON response side by side." fetchpriority="high" /></a>
           </div>
           <figcaption>Actual interface shown with sample data.</figcaption>
         </figure>
       </section>
+      </div>
 
       <section class="shell section" id="features" aria-labelledby="features-title">
         <div class="section-heading">
@@ -176,7 +247,7 @@
         </div>
       </section>
 
-      <section class="shell section" aria-labelledby="stream-demo-title">
+      <section class="shell section stream-section" aria-labelledby="stream-demo-title">
         <div class="section-heading">
           <div class="kicker">Streaming preview</div>
           <h2 id="stream-demo-title">See events as they arrive.</h2>
@@ -184,7 +255,7 @@
         </div>
         <figure class="showcase">
           <div class="showcase-stage showcase-stage-dark">
-            <p class="showcase-label"><span>SSE</span> Stream event log</p>
+            <p class="showcase-label"><span>FIG. 02 / SSE</span> Stream event log</p>
             <a class="showcase-preview" href="workspace-stream.webp" aria-label="Open full-size streaming workspace preview"><img src="workspace-stream.webp" width="2440" height="1240" alt="API Client Reborn in dark mode, with a server-sent events request and its event log showing event IDs and sample payloads." loading="lazy" decoding="async" /></a>
           </div>
           <figcaption>Dark theme · Sample events shown in the actual Stream tab.</figcaption>
@@ -255,9 +326,9 @@ api_client_reborn mcp \
           <p>Choose your platform on the latest release page. See the installation guide for prerequisites and signing information.</p>
         </div>
         <div class="grid platforms">
-          <article class="card"><h3>macOS</h3><p>Universal DMG for Apple silicon and Intel.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View macOS download <span aria-hidden="true">↗</span></a></article>
-          <article class="card"><h3>Windows</h3><p>64-bit installer or MSI; requires WebView2.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View Windows downloads <span aria-hidden="true">↗</span></a></article>
-          <article class="card"><h3>Linux</h3><p>64-bit DEB, RPM and AppImage packages.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View Linux downloads <span aria-hidden="true">↗</span></a></article>
+          <article class="card"><h3>macOS</h3><p>Universal DMG for Apple silicon and Intel.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View macOS download <span class="arrow-external" aria-hidden="true"></span></a></article>
+          <article class="card"><h3>Windows</h3><p>64-bit installer or MSI; requires WebView2.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View Windows downloads <span class="arrow-external" aria-hidden="true"></span></a></article>
+          <article class="card"><h3>Linux</h3><p>64-bit DEB, RPM and AppImage packages.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View Linux downloads <span class="arrow-external" aria-hidden="true"></span></a></article>
         </div>
         <p class="note"><a href="https://github.com/theankitgaurav/api-client-reborn/blob/main/docs/DISTRIBUTION.md">Installation and distribution guide</a></p>
       </section>
@@ -270,8 +341,8 @@ api_client_reborn mcp \
             <p>Read the code, report an issue or contribute a change. The project is free and open source, with no paid tier required for its essential functionality.</p>
           </div>
           <div class="actions">
-            <a class="button primary" href="https://github.com/theankitgaurav/api-client-reborn">Explore the repository <span aria-hidden="true">↗</span></a>
-            <a class="button" href="https://github.com/theankitgaurav/api-client-reborn/issues">Report an issue <span aria-hidden="true">↗</span></a>
+            <a class="button primary" href="https://github.com/theankitgaurav/api-client-reborn">Explore the repository <span class="arrow-external" aria-hidden="true"></span></a>
+            <a class="button" href="https://github.com/theankitgaurav/api-client-reborn/issues">Report an issue <span class="arrow-external" aria-hidden="true"></span></a>
           </div>
         </div>
       </section>
