@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f2e8" />
+    <meta name="theme-color" content="#f6f8fc" />
     <meta name="description" content="API Client Reborn is a local-first desktop API client built with Rust. Send HTTP and gRPC requests, keep collections in Git, and connect coding agents through MCP." />
     <link rel="canonical" href="https://theankitgaurav.github.io/api-client-reborn/" />
     <meta property="og:type" content="website" />
@@ -20,8 +20,8 @@
     <style>
       :root {
         color-scheme: light;
-        --paper: #f5f2e8;
-        --surface: #fbf9f1;
+        --page: #f6f8fc;
+        --surface: #fff;
         --ink: #121f2d;
         --text: #3d4e5f;
         --muted: #4d5e6d;
@@ -30,12 +30,12 @@
         --blue-dark: #153f80;
         --night: #101d2d;
         --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.16' d='M0 0h192v192H0z'/%3E%3C/svg%3E");
+
         --grid: linear-gradient(90deg, #5280bf24 1px, transparent 1px), linear-gradient(#5280bf24 1px, transparent 1px);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
-      body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
       a { color: inherit; }
       :focus-visible { outline: 3px solid #2c71d7; outline-offset: 4px; }
       .shell { width: min(1180px, calc(100% - 80px)); margin-inline: auto; }
@@ -49,8 +49,30 @@
       .nav-links a:hover, .footer a:hover, .text-link:hover { color: var(--blue); }
       .nav-links .nav-cta { padding: 8px 13px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue-dark); }
       .hero-field {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         border-block: 1px solid var(--line);
-        background: var(--grain), radial-gradient(ellipse at 94% 14%, #cfe0f6 0%, transparent 58%), linear-gradient(165deg, #f8f5e9 26%, #ebedea 76%);
+        background: radial-gradient(ellipse at 94% 14%, #dbeaff, transparent 63%), #f6f9fd;
+      }
+      .hero-field::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -12px;
+        pointer-events: none;
+        background-image: linear-gradient(90deg, #426da029 1px, transparent 1px),
+                          linear-gradient(#426da029 1px, transparent 1px),
+                          radial-gradient(circle, #38679a52 1px, transparent 1.7px);
+        background-size: 24px 24px, 24px 24px, 96px 96px;
+        background-position: 0 0, 0 0, -47px -47px;
+        mask-image: radial-gradient(ellipse at 83% 32%, black, #0009 42%, transparent 79%);
+      }
+      @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+        .hero-field::before {
+          transform: translate(var(--grid-x, 0px), var(--grid-y, 0px));
+          transition: transform 220ms ease-out;
+        }
       }
       .hero { padding: clamp(44px, 6.5vw, 94px) 0 38px; }
       .hero-intro { display: grid; grid-template-columns: 1.55fr 1fr; align-items: end; gap: 34px; }
@@ -74,8 +96,8 @@
       .capabilities li { color: var(--blue-dark); font: 650 11px/1.4 var(--mono); letter-spacing: .045em; text-transform: uppercase; }
       .capabilities li::before { content: "+"; margin-right: 6px; color: var(--blue); }
       .showcase { margin: 0; min-width: 0; }
-      .showcase-stage { padding: 14px clamp(11px, 3.4vw, 48px) clamp(12px, 3.4vw, 46px); border: 1px solid #384f68; border-radius: 7px; background: var(--grain), var(--grid), radial-gradient(ellipse at 48% 13%, #284f76, #101d2d 76%); background-size: auto, 18px 18px, 18px 18px, auto; }
-      .showcase-stage-dark { background: var(--grain), var(--grid), radial-gradient(ellipse at 65% 18%, #203c62, #101d2d 80%); background-size: auto, 18px 18px, 18px 18px, auto; }
+      .showcase-stage { padding: 14px clamp(11px, 3.4vw, 48px) clamp(12px, 3.4vw, 46px); border: 1px solid #384f68; border-radius: 7px; background: var(--grid), radial-gradient(ellipse at 48% 13%, #284f76, #101d2d 76%); background-size: 18px 18px, 18px 18px, auto; }
+      .showcase-stage-dark { background: var(--grid), radial-gradient(ellipse at 65% 18%, #203c62, #101d2d 80%); background-size: 18px 18px, 18px 18px, auto; }
       .showcase-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 12px; color: #d2e0ef; font: 12px/1.5 var(--mono); }
       .showcase-label span { color: #aad1ff; font-weight: 750; letter-spacing: .035em; }
       .showcase-preview { display: block; border-radius: 6px; }
@@ -105,7 +127,7 @@
       pre:focus-visible { outline-offset: -3px; }
       .comment { color: var(--muted); }
       .code-accent { color: var(--blue-dark); }
-      .agent-section { color: #cbd9e7; background: var(--grain), var(--grid), radial-gradient(ellipse at 88% 0%, #233c5c, var(--night) 77%); background-size: auto, 24px 24px, 24px 24px, auto; }
+      .agent-section { color: #cbd9e7; background: var(--grid), radial-gradient(ellipse at 88% 0%, #233c5c, var(--night) 77%); background-size: 24px 24px, 24px 24px, auto; }
       .agent-section .section { border: 0; }
       .agent-section :is(h2, pre) { color: #f5f6f9; }
       .agent-section :is(.kicker, .text-link, .panel-header) { color: #a9d2ff; }
@@ -123,7 +145,7 @@
       .platforms .card h3 { margin-top: 0; }
       .platforms .text-link { margin-top: auto; padding-top: 17px; }
       .note { margin: 15px 0 0; color: var(--muted); font-size: 13px; }
-      .closing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: clamp(24px, 4vw, 48px); border: 1px solid #aabdd2; border-radius: 6px; background: var(--grain), linear-gradient(115deg, #eef0e7, #d8e7fa); }
+      .closing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: clamp(24px, 4vw, 48px); border: 1px solid #aabdd2; border-radius: 6px; background: linear-gradient(115deg, #eff5fd, #d8e7fa); }
       .closing .actions { margin: 0; }
       .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 28px 0 39px; border-top: 1px solid var(--line); font-size: 13px; }
       .footer p { margin: 7px 0 0; color: var(--muted); }
@@ -359,5 +381,41 @@ api_client_reborn mcp \
         <a href="https://github.com/theankitgaurav/api-client-reborn/blob/main/LICENSE">MIT License</a>
       </nav>
     </footer>
+    <script>
+      (() => {
+        const hero = document.querySelector(".hero-field");
+        const motion = matchMedia("(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+        let pendingFrame = null;
+        let x;
+        let y;
+
+        function resetGrid() {
+          if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+          pendingFrame = null;
+          hero.style.removeProperty("--grid-x");
+          hero.style.removeProperty("--grid-y");
+        }
+
+        hero.addEventListener("pointermove", (event) => {
+          if (event.pointerType !== "mouse" || !motion.matches) return;
+          x = event.clientX;
+          y = event.clientY;
+          if (pendingFrame !== null) return;
+
+          pendingFrame = requestAnimationFrame(() => {
+            pendingFrame = null;
+            const { left, top, width, height } = hero.getBoundingClientRect();
+            if (!width || !height) return;
+            const shift = (offset, size) => (14 * Math.max(0, Math.min(1, offset / size)) - 7).toFixed(2) + "px";
+            hero.style.setProperty("--grid-x", shift(x - left, width));
+            hero.style.setProperty("--grid-y", shift(y - top, height));
+          });
+        }, { passive: true });
+
+        hero.addEventListener("pointerleave", resetGrid);
+        window.addEventListener("blur", resetGrid);
+        motion.addEventListener("change", resetGrid);
+      })();
+    </script>
   </body>
 </html>
