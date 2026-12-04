@@ -10,8 +10,8 @@
   import { getWorkspaceHistory, revealWorkspaceFolder } from '$lib/ipc';
   import { buildWorkspaceOptions, getWorkspaceRevealLabel } from '$lib/utils/workspace-history';
   import Kbd from '$lib/components/ui/Kbd.svelte';
+  import appIcon from '../../../app-icon.svg';
   import {
-    Layers,
     FolderOpen,
     Sun,
     Moon,
@@ -141,7 +141,7 @@
       title="API Client Reborn v{updaterState.currentVersion} • Check for updates"
       class="flex items-center gap-2 text-xs font-semibold tracking-tight text-[var(--text-strong)] transition-colors hover:text-[var(--accent)]"
     >
-      <Layers size={13} class="text-[var(--accent)]" />
+      <img src={appIcon} alt="" width="14" height="14" />
       <span>API Client Reborn</span>
     </button>
 

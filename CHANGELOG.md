@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.2] — 2026-12-05
+
+### Changed
+
+- Introduced the Relay icon across the desktop app, installers, website, and README.
+
 ## [0.15.1] — 2026-11-19
 
 ### Improved
