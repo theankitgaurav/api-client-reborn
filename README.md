@@ -5,7 +5,7 @@
 <h1 align="center">API Client Reborn</h1>
 
 <p align="center">
-  <strong>Send HTTP and gRPC requests, keep them in files, and share them with Git.</strong>
+  <strong>API development, without the baggage.</strong>
 </p>
 
 <p align="center">
@@ -26,7 +26,13 @@
 
 ---
 
-API Client Reborn is an open-source desktop client built with Tauri, Rust, and Svelte. Work with local request files, inspect HTTP and gRPC streams, import Postman collections, and connect AI assistants through MCP.
+API Client Reborn is a lightweight, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, version collections alongside your code, and connect coding agents to the same workspace. It’s open source (MIT) and runs on macOS, Windows, and Linux.
+
+- **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.1 universal macOS installer](https://github.com/theankitgaurav/api-client-reborn/releases/expanded_assets/v0.15.1) is 17.4 MB.
+- **Local files, Git-native collections.** No cloud account is required. Save shareable requests as readable `.curl` and `.grpcurl` files, then review and version them with your existing Git workflow.
+- **From desktop to CLI and agents.** Export collections as shell scripts that run with `curl` and `grpcurl`, or use the [built-in MCP server](docs/MCP_GUIDE.md) to let a coding agent find, run, and save requests in your workspace.
+
+**Coming soon:** First-class GraphQL requests.
 
 ## 📥 Installation
 
