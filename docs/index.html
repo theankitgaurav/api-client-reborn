@@ -97,13 +97,7 @@
       .platforms .card { display: flex; flex-direction: column; }
       .platforms .card h3 { margin-top: 4px; }
       .platforms .text-link { margin-top: auto; padding-top: 20px; }
-      .comparison { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; background: white; }
-      table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; font-size: 14px; }
-      th, td { padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
       th { color: var(--ink); font-weight: 700; }
-      thead th { background: #f5f8fc; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-      tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-      td a { color: var(--blue-dark); }
       .note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
       .closing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; padding: 42px; border: 1px solid #d6e4f8; border-radius: 10px; background: var(--blue-soft); }
       .closing h2 { margin-top: 8px; }
@@ -266,26 +260,6 @@ api_client_reborn mcp \
           <article class="card"><h3>Linux</h3><p>64-bit DEB, RPM and AppImage packages.</p><a class="text-link" href="https://github.com/theankitgaurav/api-client-reborn/releases/latest">View Linux downloads <span aria-hidden="true">↗</span></a></article>
         </div>
         <p class="note"><a href="https://github.com/theankitgaurav/api-client-reborn/blob/main/docs/DISTRIBUTION.md">Installation and distribution guide</a></p>
-      </section>
-
-      <section class="shell section" aria-labelledby="comparison-title">
-        <div class="section-heading">
-          <div class="kicker">Choosing an API client</div>
-          <h2 id="comparison-title">Different tools, different workflows.</h2>
-          <p>Each client has its own approach. Here is a starting point for exploring the workflows each documents.</p>
-        </div>
-        <div class="comparison" role="region" aria-label="API client workflow comparison" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Client</th><th scope="col">Documented workflow</th><th scope="col">Learn more</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">API Client Reborn</th><td>Local request files, shell export and a built-in MCP server.</td><td><a href="https://github.com/theankitgaurav/api-client-reborn#-features">Project features</a></td></tr>
-              <tr><th scope="row">Postman</th><td>Desktop and web apps, collaborative workspaces and a separate CLI.</td><td><a href="https://learning.postman.com/docs/getting-started/overview/">Postman docs</a></td></tr>
-              <tr><th scope="row">Bruno</th><td>Git-native local collections and a dedicated collection CLI.</td><td><a href="https://docs.usebruno.com/bru-cli/overview">Bruno CLI docs</a></td></tr>
-              <tr><th scope="row">Insomnia</th><td>Git Sync stores project resources as YAML in a repository.</td><td><a href="https://developer.konghq.com/insomnia/git-sync/">Insomnia Git Sync</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">This is a brief workflow overview, not a complete feature or pricing comparison. Consult each project's current documentation for details.</p>
       </section>
 
       <section class="shell section" aria-labelledby="community-title">
