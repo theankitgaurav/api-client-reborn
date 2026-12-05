@@ -138,7 +138,11 @@ The result is one local workspace that works for people, automation, and agents.
 - Exposes tools to discover (`list_requests`), inspect (`get_request`), execute HTTP (`execute_request`, `execute_quick_curl`) and gRPC (`execute_grpc_request`), and save requests (`save_request`).
 - See [**docs/MCP_GUIDE.md**](docs/MCP_GUIDE.md) for quick client setup configurations.
 
-### ⌨️ Keyboard Shortcuts
+#### Previewing separate macOS installers
+
+The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image, records its architecture and byte sizes in the job summary, and uploads the two DMGs as temporary Actions artifacts. These previews are not Developer ID signed or notarized. The public universal DMG and updater remain unchanged.
+
+## ⌨️ Keyboard Shortcuts
 - Create requests (`Cmd+N`), switch tabs (`Cmd+1..9`, `Ctrl+Tab`), send/cancel (`Cmd+Enter`), focus the URL bar (`Cmd+L`), and open the command palette (`Cmd+K`) or shortcut cheat sheet (`?` or `Cmd+/`).
 
 ### 🌓 Adaptive Dark / Light UI

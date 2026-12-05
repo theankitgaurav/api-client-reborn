@@ -1,0 +1,99 @@
+name: Preview split macOS installers
+
+# Trial only: no tags, release uploads, signing credentials or updater metadata.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/macos-installer-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS DMG (${{ matrix.label }})
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: apple-silicon
+            target: aarch64-apple-darwin
+            mach_arch: arm64
+          - label: intel
+            target: x86_64-apple-darwin
+            mach_arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: preview-${{ matrix.target }}
+      - run: npm ci --legacy-peer-deps
+      - name: Build the single-architecture DMG
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          npm run tauri build -- --target "$TARGET" --bundles dmg \
+            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - name: Verify image architecture and report sizes
+        env:
+          TARGET: ${{ matrix.target }}
+          EXPECTED_ARCH: ${{ matrix.mach_arch }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          images=("src-tauri/target/$TARGET/release/bundle/dmg/"*.dmg)
+          if [[ "${#images[@]}" != 1 ]]; then
+            echo "Expected exactly one DMG for $TARGET, found ${#images[@]}." >&2
+            exit 1
+          fi
+
+          image="${images[0]}"
+          mount_dir="$(mktemp -d)"
+          mounted=false
+          cleanup() {
+            if [[ "$mounted" == true ]]; then
+              hdiutil detach "$mount_dir" >&2 || return
+            fi
+            rmdir "$mount_dir"
+          }
+          trap cleanup EXIT
+          hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_dir" "$image"
+          mounted=true
+
+          app="$mount_dir/API Client Reborn.app"
+          executable="$app/Contents/MacOS/api_client_reborn"
+          actual_arch="$(lipo -archs "$executable")"
+          if [[ "$actual_arch" != "$EXPECTED_ARCH" ]]; then
+            echo "Expected only $EXPECTED_ARCH, found $actual_arch." >&2
+            exit 1
+          fi
+
+          dmg_bytes="$(stat -f '%z' "$image")"
+          executable_bytes="$(stat -f '%z' "$executable")"
+          {
+            printf '### %s installer preview\n\n' "$TARGET"
+            printf -- '- Mach-O architecture: %s\n' "$actual_arch"
+            printf -- '- DMG file size: %s bytes\n' "$dmg_bytes"
+            printf -- '- Executable file size: %s bytes\n' "$executable_bytes"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload non-release DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-preview-${{ matrix.label }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 3
