@@ -10,17 +10,16 @@ Because API Client Reborn is built on **Tauri v2**, it uses the native operating
 
 ### macOS
 
-* **System Requirements**: macOS 10.15 (Catalina) or newer. Works natively on both Apple Silicon (M1/M2/M3/M4) and Intel Macs via Universal binaries.
+* **System Requirements**: macOS 10.15 (Catalina) or newer. Current releases provide native Apple silicon and Intel installers; older releases may use a Universal binary.
 * **Prerequisites**: **None**. WebKit is built into macOS.
 * **Installation**:
   1. Download the `.dmg` file from the [Releases](https://github.com/theankitgaurav/api-client-reborn/releases) page.
   2. Double-click the `.dmg` and drag `API Client Reborn.app` into your `Applications` folder.
-* **Handling Gatekeeper (for unsigned builds)**:
-  * If macOS displays: *"API Client Reborn is damaged and can't be opened"* or *"unidentified developer"*:
-    * **Option A**: Right-click (or Control-click) `API Client Reborn.app` in `/Applications` and select **Open**, then click **Open** in the dialog.
-    * **Option B**: Run the following command in Terminal:
+* **Handling Gatekeeper (for ad-hoc signed builds)**:
+  * If macOS displays an *"unidentified developer"* warning, right-click (or Control-click) `API Client Reborn.app` in `/Applications` and select **Open**, then click **Open** in the dialog. You can also approve it under **System Settings → Privacy & Security**.
+  * As a last resort, remove only the download quarantine attribute in Terminal:
       ```bash
-      xattr -cr "/Applications/API Client Reborn.app"
+      xattr -dr com.apple.quarantine "/Applications/API Client Reborn.app"
       ```
 
 ---
@@ -91,7 +90,7 @@ To create and publish a new release:
    git push origin v0.5.0
    ```
 4. GitHub Actions will automatically:
-   * Build **Universal macOS** `.dmg` and `.app.tar.gz` (Apple Silicon + Intel).
+   * Build separate native macOS `.dmg` and `.app.tar.gz` artifacts for Apple silicon and Intel.
    * Build **Windows** `.exe` (NSIS) and `.msi`.
    * Build **Linux** `.deb` and `.AppImage`.
    * Create a **Draft Release** in GitHub Releases with all artifacts attached.

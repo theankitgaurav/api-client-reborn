@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { validateRelease } from '../.github/scripts/validate-release.mjs';
 
@@ -9,6 +10,11 @@ const intel = 'releases-intel.app.tar.gz';
 const entry = (name) => ({
   url: 'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
   signature: 'signature for ' + name,
+});
+
+test('configures Tauri to sign the complete macOS bundle ad hoc', () => {
+  const config = JSON.parse(readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url)));
+  assert.equal(config.bundle.macOS.signingIdentity, '-');
 });
 
 function fixture() {
@@ -27,10 +33,11 @@ function fixture() {
     .map((name) => ({ name, size: 10, state: 'uploaded' }));
   const release = { tagName: tag, isDraft: true, assets };
   const architectures = { [arm]: 'arm64', [intel]: 'x86_64' };
-  return { platforms, release, architectures, validate() {
+  const validate = (readMacSignature) => {
     validateRelease(tag, repository, { version: tag.slice(1), platforms }, release,
-      (name) => 'signature for ' + name.slice(0, -4), (name) => architectures[name]);
-  } };
+      (name) => 'signature for ' + name.slice(0, -4), (name) => architectures[name], readMacSignature);
+  };
+  return { platforms, release, architectures, validate, validateWithSignature: validate };
 }
 
 test('accepts two distinct Mac archives with the correct Mach-O architecture', () => {
@@ -60,6 +67,13 @@ test('rejects a universal binary packaged as a single-architecture update', () =
   const f = fixture();
   f.architectures[arm] = 'x86_64 arm64';
   assert.throws(() => f.validate(), /expected only arm64, found x86_64 arm64/);
+});
+
+test('rejects a Mac archive whose complete app bundle is not validly signed', () => {
+  const f = fixture();
+  assert.throws(() => f.validateWithSignature(() => {
+    throw new Error('invalid app bundle signature');
+  }), /invalid app bundle signature/);
 });
 
 test('preserves the existing checks for non-Mac assets and their signatures', () => {

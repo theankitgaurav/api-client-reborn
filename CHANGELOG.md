@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.4] — 2026-12-05
+
+### Fixed
+
+- Sign the complete macOS app bundle with a valid ad-hoc identity so downloaded Apple silicon and Intel installers no longer appear damaged on launch.
+
+This release is ad-hoc signed but not Developer ID signed or notarized. macOS may still require approval in Privacy & Security for the first launch.
+
 ## [0.15.3] — 2026-12-05
 
 ### Changed

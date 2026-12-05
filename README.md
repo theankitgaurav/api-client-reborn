@@ -47,9 +47,9 @@ Download the latest release for macOS, Windows, or Linux from [**GitHub Releases
 
 ### macOS
 1. Open the downloaded `.dmg` and drag **API Client Reborn** to `/Applications`.
-2. For unsigned builds, if Gatekeeper prompts about an unidentified developer, right-click the app in `/Applications` and choose **Open**, or run:
+2. For ad-hoc signed builds, if Gatekeeper prompts about an unidentified developer, right-click the app in `/Applications` and choose **Open**, or approve it under **System Settings → Privacy & Security**. As a last resort, remove only the download quarantine attribute:
    ```bash
-   xattr -cr "/Applications/API Client Reborn.app"
+   xattr -dr com.apple.quarantine "/Applications/API Client Reborn.app"
    ```
 
 ### Windows
@@ -140,9 +140,9 @@ The result is one local workspace that works for people, automation, and agents.
 
 #### Previewing separate macOS installers
 
-The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image and its corresponding updater archive, records the DMG size, and uploads the two DMGs as temporary Actions artifacts. Preview updaters use a disposable build key and cannot contact the production update feed. The DMGs are not Developer ID signed or notarized. The currently published universal DMG and updater remain unchanged.
+The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image and its corresponding updater archive, records the DMG size, and uploads the two DMGs as temporary Actions artifacts. Preview updaters use a disposable build key and cannot contact the production update feed. The DMGs are ad-hoc signed but not Developer ID signed or notarized.
 
-Tagged release builds produce a separate DMG and updater archive for each Mac architecture. Release CI checks that `latest.json` maps each Mac to a distinct archive containing the correct executable, and leaves the release as a draft. For the pre-notarization split release, keep the existing macOS first-launch instructions and follow the [split release checks](docs/MACOS_SPLIT_RELEASE.md) before publishing. The update endpoint and production updater key stay unchanged. Developer ID signing, notarization, and Homebrew are separate from this packaging release.
+Tagged release builds produce a separate, validly ad-hoc-signed DMG and updater archive for each Mac architecture. Release CI checks that `latest.json` maps each Mac to a distinct archive containing the correct executable, and leaves the release as a draft. For the pre-notarization split release, follow the [split release checks](docs/MACOS_SPLIT_RELEASE.md) before publishing. The update endpoint and production updater key stay unchanged. Developer ID signing, notarization, and Homebrew are separate from this packaging release.
 
 ## ⌨️ Keyboard Shortcuts
 - Create requests (`Cmd+N`), switch tabs (`Cmd+1..9`, `Ctrl+Tab`), send/cancel (`Cmd+Enter`), focus the URL bar (`Cmd+L`), and open the command palette (`Cmd+K`) or shortcut cheat sheet (`?` or `Cmd+/`).

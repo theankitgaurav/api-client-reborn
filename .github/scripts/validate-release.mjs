@@ -11,7 +11,7 @@ const requiredPlatforms = [
   'windows-x86_64',
 ];
 
-export function validateRelease(tag, repository, metadata, release, readSignature, readMacArchitecture) {
+export function validateRelease(tag, repository, metadata, release, readSignature, readMacArchitecture, readMacSignature) {
   if (!release.isDraft || release.tagName !== tag) {
     throw new Error('Expected the matching draft release');
   }
@@ -69,6 +69,7 @@ export function validateRelease(tag, repository, metadata, release, readSignatur
   for (const [name, expected] of macAssets) {
     const actual = readMacArchitecture(name);
     if (actual !== expected) throw new Error(name + ': expected only ' + expected + ', found ' + actual);
+    if (readMacSignature) readMacSignature(name);
   }
 }
 
@@ -94,11 +95,31 @@ export function readMacArchiveArchitecture(archive) {
   }
 }
 
+export function verifyMacArchiveSignature(archive) {
+  const appRoot = 'API Client Reborn.app';
+  const members = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' })
+    .split('\n')
+    .map((name) => name.replace(/^\.\//, ''))
+    .filter(Boolean);
+  if (!members.length || members.some((name) => name !== appRoot && !name.startsWith(appRoot + '/')) ||
+      members.some((name) => name.split('/').includes('..'))) {
+    throw new Error(archive + ': unsafe or unexpected app archive paths');
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'acr-signature-'));
+  try {
+    execFileSync('tar', ['-xzf', archive, '-C', dir]);
+    execFileSync('codesign', ['--verify', '--deep', '--strict', join(dir, appRoot)], { stdio: 'pipe' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [tag, repository, assetDir, releaseFile] = process.argv.slice(2);
   const metadata = JSON.parse(readFileSync(join(assetDir, 'latest.json'), 'utf8'));
   const release = JSON.parse(readFileSync(releaseFile, 'utf8'));
   validateRelease(tag, repository, metadata, release, (name) => readFileSync(join(assetDir, name), 'utf8'),
-    (name) => readMacArchiveArchitecture(join(assetDir, name)));
+    (name) => readMacArchiveArchitecture(join(assetDir, name)),
+    (name) => verifyMacArchiveSignature(join(assetDir, name)));
   console.log(`Validated updater metadata for ${tag}`);
 }

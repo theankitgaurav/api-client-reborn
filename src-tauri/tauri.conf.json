@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicepkg/tauri-schema/main/schema.json",
   "productName": "API Client Reborn",
-  "version": "0.15.3",
+  "version": "0.15.4",
   "identifier": "com.apiclient.reborn",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -55,6 +55,7 @@
       "icons/icon.ico"
     ],
     "macOS": {
+      "signingIdentity": "-",
       "minimumSystemVersion": "10.15",
       "dmg": {
         "windowSize": { "width": 660, "height": 400 },
