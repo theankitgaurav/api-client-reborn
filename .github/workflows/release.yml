@@ -75,10 +75,12 @@ jobs:
         run: |
           expected="${RELEASE_TAG#v}"
           pkg="$(node -p "require('./package.json').version")"
+          lock="$(node -p "require('./package-lock.json').version")"
+          lock_root="$(node -p "require('./package-lock.json').packages[''].version")"
           conf="$(node -p "require('./src-tauri/tauri.conf.json').version")"
           cargo="$(awk '/^\[package\]/ { p = 1; next } /^\[/ { p = 0 } p && /^version[[:space:]]*=/ { gsub(/.*=[[:space:]]*"|".*/, ""); print; exit }' src-tauri/Cargo.toml)"
           status=0
-          for entry in "package.json=$pkg" "src-tauri/tauri.conf.json=$conf" "src-tauri/Cargo.toml=$cargo"; do
+          for entry in "package.json=$pkg" "package-lock.json=$lock" "package-lock.json root=$lock_root" "src-tauri/tauri.conf.json=$conf" "src-tauri/Cargo.toml=$cargo"; do
             if [ "${entry#*=}" != "$expected" ]; then
               echo "Version mismatch in ${entry%%=*}: found '${entry#*=}', tag expects '$expected'" >&2
               status=1

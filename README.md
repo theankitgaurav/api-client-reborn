@@ -41,7 +41,7 @@ Download the latest release for macOS, Windows, or Linux from [**GitHub Releases
 
 | Platform | Package |
 | :--- | :--- |
-| **macOS** | Universal `.dmg` |
+| **macOS** | `.dmg` for Apple silicon or Intel (universal in older releases) |
 | **Windows** | x64 `.exe` (NSIS) or `.msi` |
 | **Linux** | x86_64 `.deb` or `.AppImage` |
 
@@ -142,7 +142,7 @@ The result is one local workspace that works for people, automation, and agents.
 
 The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image and its corresponding updater archive, records the DMG size, and uploads the two DMGs as temporary Actions artifacts. Preview updaters use a disposable build key and cannot contact the production update feed. The DMGs are not Developer ID signed or notarized. The currently published universal DMG and updater remain unchanged.
 
-Tagged release builds produce a separate DMG and updater archive for each Mac architecture. Release CI checks that `latest.json` maps each Mac to a distinct archive containing the correct executable, and leaves the release as a draft. Do not tag for public distribution until Developer ID signing and notarization are wired up. Before publishing the draft, verify Gatekeeper on browser-downloaded installers and test upgrades from the published universal build on both architectures. The update endpoint and production updater key stay unchanged.
+Tagged release builds produce a separate DMG and updater archive for each Mac architecture. Release CI checks that `latest.json` maps each Mac to a distinct archive containing the correct executable, and leaves the release as a draft. For the pre-notarization split release, keep the existing macOS first-launch instructions and follow the [split release checks](docs/MACOS_SPLIT_RELEASE.md) before publishing. The update endpoint and production updater key stay unchanged. Developer ID signing, notarization, and Homebrew are separate from this packaging release.
 
 ## ⌨️ Keyboard Shortcuts
 - Create requests (`Cmd+N`), switch tabs (`Cmd+1..9`, `Ctrl+Tab`), send/cancel (`Cmd+Enter`), focus the URL bar (`Cmd+L`), and open the command palette (`Cmd+K`) or shortcut cheat sheet (`?` or `Cmd+/`).
