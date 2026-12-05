@@ -53,7 +53,7 @@ jobs:
           trap 'rm -f "$key" "$key.pub" "$config"' EXIT
           export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=preview-only
           npm run tauri signer generate -- --ci -w "$key" -p "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" >/dev/null
-          export TAURI_SIGNING_PRIVATE_KEY="$key"
+          export TAURI_SIGNING_PRIVATE_KEY="$(cat "$key")"
           node --input-type=module -e '
             import { readFileSync, writeFileSync } from "node:fs";
             const [key, config] = process.argv.slice(1);
