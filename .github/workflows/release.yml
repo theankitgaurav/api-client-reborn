@@ -7,6 +7,9 @@ on:
   # Dry run: tests and builds every platform without creating or publishing a release.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -52,6 +55,7 @@ jobs:
         run: npm run test
 
   prepare:
+    if: github.event_name == 'push'
     needs: test
     permissions:
       contents: write
@@ -71,10 +75,12 @@ jobs:
         run: |
           expected="${RELEASE_TAG#v}"
           pkg="$(node -p "require('./package.json').version")"
+          lock="$(node -p "require('./package-lock.json').version")"
+          lock_root="$(node -p "require('./package-lock.json').packages[''].version")"
           conf="$(node -p "require('./src-tauri/tauri.conf.json').version")"
           cargo="$(awk '/^\[package\]/ { p = 1; next } /^\[/ { p = 0 } p && /^version[[:space:]]*=/ { gsub(/.*=[[:space:]]*"|".*/, ""); print; exit }' src-tauri/Cargo.toml)"
           status=0
-          for entry in "package.json=$pkg" "src-tauri/tauri.conf.json=$conf" "src-tauri/Cargo.toml=$cargo"; do
+          for entry in "package.json=$pkg" "package-lock.json=$lock" "package-lock.json root=$lock_root" "src-tauri/tauri.conf.json=$conf" "src-tauri/Cargo.toml=$cargo"; do
             if [ "${entry#*=}" != "$expected" ]; then
               echo "Version mismatch in ${entry%%=*}: found '${entry#*=}', tag expects '$expected'" >&2
               status=1
@@ -137,7 +143,11 @@ jobs:
       matrix:
         include:
           - platform: 'macos-latest'
-            args: '--target universal-apple-darwin'
+            target: aarch64-apple-darwin
+            args: '--target aarch64-apple-darwin'
+          - platform: 'macos-latest'
+            target: x86_64-apple-darwin
+            args: '--target x86_64-apple-darwin'
           - platform: 'ubuntu-22.04'
             args: ''
           - platform: 'windows-latest'
@@ -157,7 +167,7 @@ jobs:
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.target || '' }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -207,25 +217,28 @@ jobs:
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: bundles-${{ matrix.platform }}
+          name: bundles-${{ matrix.target || matrix.platform }}
           path: src-tauri/target/**/release/bundle/**
           retention-days: 3
           if-no-files-found: error
 
-  publish:
+  validate-draft:
     needs: release
     if: github.event_name == 'push'
+    # GitHub only exposes draft releases to callers with push access.
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate updater metadata and publish
+      - name: Validate draft updater assets (never publishes)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
@@ -233,13 +246,13 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" --json tagName,isDraft,assets > "$RUNNER_TEMP/release.json"
           mkdir "$RUNNER_TEMP/updater-assets"
-          gh release download "$RELEASE_TAG" --pattern latest.json --pattern '*.sig' --dir "$RUNNER_TEMP/updater-assets"
+          gh release download "$RELEASE_TAG" --pattern latest.json --pattern '*.sig' --pattern '*.app.tar.gz' --dir "$RUNNER_TEMP/updater-assets"
           node .github/scripts/validate-release.mjs "$RELEASE_TAG" "$GITHUB_REPOSITORY" "$RUNNER_TEMP/updater-assets" "$RUNNER_TEMP/release.json"
-          gh release edit "$RELEASE_TAG" --draft=false
+          echo "Updater validation passed. Release remains a draft for manual sign-off."
 
   # Remove a draft left by a failed or cancelled run; published releases are never touched.
   cleanup:
-    needs: [prepare, release, publish]
+    needs: [prepare, release, validate-draft]
     if: ${{ (failure() || cancelled()) && github.event_name == 'push' }}
     permissions:
       contents: write

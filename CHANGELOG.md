@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.3] — 2026-12-05
+
+### Changed
+
+- Separate macOS installers for Apple silicon and Intel replace the universal download. Choose the DMG that matches your Mac to download only the build you need.
+- In-app updates use the matching native build. Windows and Linux keep their existing package formats.
+
+This is a packaging release. The Mac app is not yet Developer ID signed or notarized, so the existing first-launch instructions still apply.
+
 ## [0.15.2] — 2026-12-05
 
 ### Changed
