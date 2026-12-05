@@ -1,11 +1,13 @@
 name: Preview split macOS installers
 
-# Trial only: no tags, release uploads, signing credentials or updater metadata.
+# Trial only: no tags, release uploads or production signing credentials.
 on:
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/macos-installer-preview.yml'
+      - '.github/scripts/validate-release.mjs'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 
 permissions:
@@ -42,12 +44,25 @@ jobs:
           workspaces: './src-tauri -> target'
           key: preview-${{ matrix.target }}
       - run: npm ci --legacy-peer-deps
-      - name: Build the single-architecture DMG
+      - name: Build the single-architecture DMG and updater archive
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          npm run tauri build -- --target "$TARGET" --bundles dmg \
-            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          key="$RUNNER_TEMP/preview-updater.key"
+          config="$RUNNER_TEMP/preview-tauri.json"
+          trap 'rm -f "$key" "$key.pub" "$config"' EXIT
+          export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=preview-only
+          npm run tauri signer generate -- --ci -w "$key" -p "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" >/dev/null
+          export TAURI_SIGNING_PRIVATE_KEY="$key"
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const [key, config] = process.argv.slice(1);
+            writeFileSync(config, JSON.stringify({plugins: {updater: {
+              pubkey: readFileSync(key, "utf8").trim(),
+              endpoints: ["https://example.invalid/latest.json"]
+            }}}));
+          ' "$key.pub" "$config"
+          npm run tauri build -- --target "$TARGET" --bundles app,dmg --config "$config"
       - name: Verify image architecture and report sizes
         env:
           TARGET: ${{ matrix.target }}
@@ -90,6 +105,23 @@ jobs:
             printf -- '- DMG file size: %s bytes\n' "$dmg_bytes"
             printf -- '- Executable file size: %s bytes\n' "$executable_bytes"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test updater routing validation
+        if: matrix.mach_arch == 'arm64'
+        run: node --test tests/release-validation.test.mjs
+      - name: Verify actual updater archive architecture
+        env:
+          TARGET: ${{ matrix.target }}
+          EXPECTED_ARCH: ${{ matrix.mach_arch }}
+        run: |
+          shopt -s nullglob
+          archives=("src-tauri/target/$TARGET/release/bundle/macos/"*.app.tar.gz)
+          [[ "${#archives[@]}" == 1 && -s "${archives[0]}.sig" ]]
+          node --input-type=module -e '
+            import { readMacArchiveArchitecture } from "./.github/scripts/validate-release.mjs";
+            const actual = readMacArchiveArchitecture(process.argv[1]);
+            if (actual !== process.env.EXPECTED_ARCH) throw new Error("Unexpected updater architecture: " + actual);
+            console.log("Updater archive architecture:", actual);
+          ' "${archives[0]}"
       - name: Upload non-release DMG
         uses: actions/upload-artifact@v4
         with:

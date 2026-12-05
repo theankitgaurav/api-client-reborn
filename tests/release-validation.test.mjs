@@ -1,50 +1,86 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import { validateRelease } from '../.github/scripts/validate-release.mjs';
 
-const tag = 'v1.2.3';
-const repository = 'owner/repo';
-const platforms = [
-  'darwin-aarch64', 'darwin-aarch64-app', 'darwin-x86_64', 'darwin-x86_64-app',
-  'linux-x86_64', 'linux-x86_64-appimage', 'windows-x86_64', 'windows-x86_64-msi',
-];
-
-function fixture() {
-  return {
-    metadata: {
-      version: '1.2.3',
-      platforms: Object.fromEntries(platforms.map((platform) => [platform, {
-        signature: 'signed\n',
-        url: `https://github.com/${repository}/releases/download/${tag}/app.tar.gz`,
-      }])),
-    },
-    release: {
-      tagName: tag,
-      isDraft: true,
-      assets: ['app.tar.gz', 'app.tar.gz.sig'].map((name) => ({ name, state: 'uploaded', size: 1 })),
-    },
-  };
-}
-
-test('accepts a complete draft with matching signed assets', () => {
-  const { metadata, release } = fixture();
-  assert.doesNotThrow(() => validateRelease(tag, repository, metadata, release, () => 'signed\n'));
+const tag = 'v0.16.0';
+const repository = 'test/api-client-reborn';
+const arm = 'releases-arm.app.tar.gz';
+const intel = 'releases-intel.app.tar.gz';
+const entry = (name) => ({
+  url: 'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
+  signature: 'signature for ' + name,
 });
 
-test('rejects incomplete or inconsistent updater releases', () => {
+function fixture() {
+  const platforms = {
+    'darwin-aarch64': entry(arm),
+    'darwin-aarch64-app': entry(arm),
+    'darwin-x86_64': entry(intel),
+    'darwin-x86_64-app': entry(intel),
+    'linux-x86_64': entry('acr.AppImage'),
+    'linux-x86_64-appimage': entry('acr.AppImage'),
+    'windows-x86_64': entry('acr.msi'),
+    'windows-x86_64-msi': entry('acr.msi'),
+  };
+  const assets = [arm, intel, 'acr.AppImage', 'acr.msi']
+    .flatMap((name) => [name, name + '.sig'])
+    .map((name) => ({ name, size: 10, state: 'uploaded' }));
+  const release = { tagName: tag, isDraft: true, assets };
+  const architectures = { [arm]: 'arm64', [intel]: 'x86_64' };
+  return { platforms, release, architectures, validate() {
+    validateRelease(tag, repository, { version: tag.slice(1), platforms }, release,
+      (name) => 'signature for ' + name.slice(0, -4), (name) => architectures[name]);
+  } };
+}
+
+test('accepts two distinct Mac archives with the correct Mach-O architecture', () => {
+  fixture().validate();
+});
+
+test('rejects Apple silicon and Intel routes pointing at the same archive', () => {
+  const f = fixture();
+  f.platforms['darwin-x86_64'] = f.platforms['darwin-x86_64-app'] = entry(arm);
+  assert.throws(() => f.validate(), /distinct updater archives/);
+});
+
+test('rejects swapped archives even when the URL and signature agree', () => {
+  const f = fixture();
+  f.platforms['darwin-aarch64'] = f.platforms['darwin-aarch64-app'] = entry(intel);
+  f.platforms['darwin-x86_64'] = f.platforms['darwin-x86_64-app'] = entry(arm);
+  assert.throws(() => f.validate(), /expected only arm64, found x86_64/);
+});
+
+test('rejects disagreement between the legacy and installer-specific route', () => {
+  const f = fixture();
+  f.platforms['darwin-aarch64-app'] = entry(intel);
+  assert.throws(() => f.validate(), /matching macOS updater archive URLs/);
+});
+
+test('rejects a universal binary packaged as a single-architecture update', () => {
+  const f = fixture();
+  f.architectures[arm] = 'x86_64 arm64';
+  assert.throws(() => f.validate(), /expected only arm64, found x86_64 arm64/);
+});
+
+test('preserves the existing checks for non-Mac assets and their signatures', () => {
+  const f = fixture();
+  f.platforms['linux-x86_64'].signature = 'wrong';
+  assert.throws(() => f.validate(), /Signature does not match.*linux-x86_64/);
+});
+
+test('rejects incomplete or inconsistent releases', () => {
   const cases = [
-    ({ metadata }) => { delete metadata.platforms['darwin-aarch64-app']; },
-    ({ metadata }) => { metadata.version = '1.2.2'; },
-    ({ metadata }) => { metadata.platforms['linux-x86_64'].url = 'https://github.com/owner/repo/releases/latest/download/app.tar.gz'; },
-    ({ metadata }) => { metadata.platforms['windows-x86_64'].signature = ''; },
+    ({ platforms }) => { delete platforms['darwin-aarch64-app']; },
+    ({ platforms }) => { platforms['linux-x86_64'].url = 'https://github.com/test/api-client-reborn/releases/latest/download/acr.AppImage'; },
+    ({ platforms }) => { platforms['windows-x86_64'].signature = ''; },
     ({ release }) => { release.assets.pop(); },
     ({ release }) => { release.isDraft = false; },
   ];
   for (const mutate of cases) {
-    const data = fixture();
-    mutate(data);
-    assert.throws(() => validateRelease(tag, repository, data.metadata, data.release, () => 'signed\n'));
+    const f = fixture();
+    mutate(f);
+    assert.throws(() => f.validate());
   }
-  const { metadata, release } = fixture();
-  assert.throws(() => validateRelease(tag, repository, metadata, release, () => 'different'));
+  const f = fixture();
+  assert.throws(() => validateRelease(tag, repository, { version: '0.15.0', platforms: f.platforms }, f.release), /Updater version/);
 });

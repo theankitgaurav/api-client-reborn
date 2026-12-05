@@ -140,7 +140,9 @@ The result is one local workspace that works for people, automation, and agents.
 
 #### Previewing separate macOS installers
 
-The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image, records its architecture and byte sizes in the job summary, and uploads the two DMGs as temporary Actions artifacts. These previews are not Developer ID signed or notarized. The public universal DMG and updater remain unchanged.
+The **Preview split macOS installers** GitHub Actions workflow builds a DMG for Apple silicon and another for Intel without publishing a release. The workflow checks the executable inside each disk image and its corresponding updater archive, records the DMG size, and uploads the two DMGs as temporary Actions artifacts. Preview updaters use a disposable build key and cannot contact the production update feed. The DMGs are not Developer ID signed or notarized. The currently published universal DMG and updater remain unchanged.
+
+Tagged release builds produce a separate DMG and updater archive for each Mac architecture. Release CI checks that `latest.json` maps each Mac to a distinct archive containing the correct executable, and leaves the release as a draft. Do not tag for public distribution until Developer ID signing and notarization are wired up. Before publishing the draft, verify Gatekeeper on browser-downloaded installers and test upgrades from the published universal build on both architectures. The update endpoint and production updater key stay unchanged.
 
 ## ⌨️ Keyboard Shortcuts
 - Create requests (`Cmd+N`), switch tabs (`Cmd+1..9`, `Ctrl+Tab`), send/cancel (`Cmd+Enter`), focus the URL bar (`Cmd+L`), and open the command palette (`Cmd+K`) or shortcut cheat sheet (`?` or `Cmd+/`).
