@@ -8,6 +8,7 @@ set -euo pipefail
 : "${APPLE_API_KEY:?Set the App Store Connect Team key ID}"
 : "${APPLE_API_ISSUER:?Set the App Store Connect issuer ID}"
 : "${APPLE_API_PRIVATE_KEY_BASE64:?Set the App Store Connect Team key}"
+APPLE_SIGNING_IDENTITY="$(node -p 'process.env.APPLE_SIGNING_IDENTITY.trim()')"
 [[ "$APPLE_SIGNING_IDENTITY" == "Developer ID Application: "* ]]
 [[ "$(uname -m)" == "$EXPECTED_ARCH" ]]
 umask 077
@@ -68,10 +69,9 @@ xcrun stapler staple "$image"
 xcrun stapler validate "$image"
 
 verify_app() {
-  local app="$1" identity arch
+  local app="$1" arch
   codesign --verify --deep --strict --verbose=2 "$app"
-  identity="$(codesign -dv --verbose=4 "$app" 2>&1)"
-  grep -Fx "Authority=$APPLE_SIGNING_IDENTITY" <<< "$identity"
+  node .github/scripts/validate-release.mjs --verify-developer-id "$app"
   xcrun stapler validate "$app"
   spctl --assess --type execute -vv "$app"
   arch="$(lipo -archs "$app/Contents/MacOS/api_client_reborn")"

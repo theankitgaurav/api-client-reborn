@@ -10,6 +10,8 @@ This workflow is manually run from reviewed `main`. It writes temporary Actions 
 
 ## Before the real launch
 
+The rehearsal checks each app's signing certificate against Apple's Developer ID Application chain and the exact configured common name. It trims surrounding whitespace from the GitHub variable. An identity check failure names the bundle being checked without printing the configured identity.
+
 Each architecture job has a 120-minute limit, including up to 60 minutes for the outer DMG notarization. After a timeout fix reaches `main`, dispatch a new run so it uses the updated workflow and script. GitHub's rerun option uses the original commit.
 
 - Use the rehearsal results to wire the signed build into the tagged, draft-only workflow. Create a versioned release candidate, preserve the production Tauri updater key and endpoint, and do not publish on the basis of the rehearsal workflow.
