@@ -114,7 +114,34 @@ export function verifyMacArchiveSignature(archive) {
   }
 }
 
+export function verifyMacDeveloperId(app, commonName, run = execFileSync) {
+  if (typeof commonName !== 'string' || !commonName.startsWith('Developer ID Application: ') ||
+      !commonName.slice('Developer ID Application: '.length).trim() || /[\x00-\x1f\x7f]/.test(commonName)) {
+    throw new Error('APPLE_SIGNING_IDENTITY must be a Developer ID Application common name');
+  }
+  if (commonName.includes('\\')) {
+    throw new Error('APPLE_SIGNING_IDENTITY contains a backslash unsupported by macOS code requirements');
+  }
+
+  // Apple Developer ID CA and Application certificate extensions (TN3127).
+  // Match the signed leaf certificate directly instead of parsing display output.
+  const requirement = 'anchor apple generic' +
+    ' and certificate 1[field.1.2.840.113635.100.6.2.6] exists' +
+    ' and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' +
+    ' and certificate leaf[subject.CN] = ' + JSON.stringify(commonName);
+  try {
+    run('codesign', ['--verify', '-R=' + requirement, app], { stdio: 'pipe' });
+  } catch {
+    throw new Error(app + ': signature does not satisfy the configured Developer ID Application requirement');
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === '--verify-developer-id') {
+    verifyMacDeveloperId(process.argv[3], process.env.APPLE_SIGNING_IDENTITY);
+    console.log('Verified the configured Developer ID Application identity for ' + process.argv[3]);
+    process.exit(0);
+  }
   const [tag, repository, assetDir, releaseFile] = process.argv.slice(2);
   const metadata = JSON.parse(readFileSync(join(assetDir, 'latest.json'), 'utf8'));
   const release = JSON.parse(readFileSync(releaseFile, 'utf8'));

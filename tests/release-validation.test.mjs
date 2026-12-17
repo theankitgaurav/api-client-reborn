@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { validateRelease } from '../.github/scripts/validate-release.mjs';
+import { validateRelease, verifyMacDeveloperId } from '../.github/scripts/validate-release.mjs';
 
 const tag = 'v0.16.0';
 const repository = 'test/api-client-reborn';
@@ -13,6 +16,64 @@ test('gives both macOS signing rehearsal jobs enough time for outer DMG notariza
   const script = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
   assert.match(workflow, /^    timeout-minutes: 120$/m);
   assert.match(script, /--wait --timeout 60m --output-format json/);
+});
+
+test('checks the signed app against an Apple Developer ID requirement with an exact leaf common name', () => {
+  const app = '/tmp/API Client Reborn.app';
+  const identity = 'Developer ID Application: Example "Tools" (ABCD123456)';
+  let verified = false;
+  verifyMacDeveloperId(app, identity, (command, args) => {
+    assert.equal(command, 'codesign');
+    assert.deepEqual(args, [
+      '--verify',
+      '-R=anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists' +
+        ' and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' +
+        ' and certificate leaf[subject.CN] = "Developer ID Application: Example \\"Tools\\" (ABCD123456)"',
+      app,
+    ]);
+    verified = true;
+  });
+  assert.ok(verified);
+});
+
+test('macOS compiles the requirement for a signing identity with quotes', {
+  skip: process.platform !== 'darwin',
+}, () => {
+  verifyMacDeveloperId('/tmp/API Client Reborn.app', 'Developer ID Application: Example "Tools" (ABCD123456)',
+    (_, args) => execFileSync('/usr/bin/csreq', ['-r', args[1].slice(2)]));
+});
+
+test('macOS denies an otherwise valid ad-hoc signature for the rehearsal', {
+  skip: process.platform !== 'darwin',
+}, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'acr-signing-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const binary = join(dir, 'example');
+  copyFileSync('/usr/bin/true', binary);
+  execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', binary], { stdio: 'pipe' });
+  execFileSync('/usr/bin/codesign', ['--verify', '--strict', binary], { stdio: 'pipe' });
+  assert.throws(
+    () => verifyMacDeveloperId(binary, 'Developer ID Application: Example (ABCD123456)'),
+    /does not satisfy the configured Developer ID Application requirement/,
+  );
+});
+
+test('rejects wrong signers without printing the configured identity', () => {
+  const identity = 'Developer ID Application: Expected Signer (ABCD123456)';
+  assert.throws(
+    () => verifyMacDeveloperId('/tmp/API Client Reborn.app', identity, () => { throw new Error(identity); }),
+    (error) => /does not satisfy the configured Developer ID Application requirement/.test(error.message) &&
+      !error.message.includes(identity),
+  );
+});
+
+test('rejects malformed signing identities before calling codesign', () => {
+  for (const identity of ['-', 'Developer ID Installer: Example', 'Developer ID Application: Example\nInjected']) {
+    assert.throws(
+      () => verifyMacDeveloperId('/tmp/API Client Reborn.app', identity, () => assert.fail('codesign was called')),
+      /must be a Developer ID Application common name/,
+    );
+  }
 });
 const entry = (name) => ({
   url: 'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
