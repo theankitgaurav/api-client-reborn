@@ -15,7 +15,7 @@ Because API Client Reborn is built on **Tauri v2**, it uses the native operating
 * **Installation**:
   1. Download the `.dmg` file from the [Releases](https://github.com/theankitgaurav/api-client-reborn/releases) page.
   2. Double-click the `.dmg` and drag `API Client Reborn.app` into your `Applications` folder.
-* **Handling Gatekeeper (for ad-hoc signed builds)**:
+* **Handling Gatekeeper (for older ad-hoc signed builds)**:
   * If macOS displays an *"unidentified developer"* warning, right-click (or Control-click) `API Client Reborn.app` in `/Applications` and select **Open**, then click **Open** in the dialog. You can also approve it under **System Settings → Privacy & Security**.
   * As a last resort, remove only the download quarantine attribute in Terminal:
       ```bash
@@ -76,7 +76,7 @@ An automated multi-platform build pipeline is configured at [`.github/workflows/
 ### Triggering a Release
 To create and publish a new release:
 1. Update `"version"` in both:
-   * `package.json`
+   * `package.json` and `package-lock.json`
    * `src-tauri/tauri.conf.json`
    * `src-tauri/Cargo.toml`
 2. Commit and push the changes:
@@ -94,23 +94,18 @@ To create and publish a new release:
    * Build **Windows** `.exe` (NSIS) and `.msi`.
    * Build **Linux** `.deb` and `.AppImage`.
    * Create a **Draft Release** in GitHub Releases with all artifacts attached.
-5. Review the release notes in GitHub and click **Publish release**.
+5. Review the validated draft, test fresh installation and upgrade, and publish manually only after sign-off.
 
 ---
 
 ## 3. Production Code Signing (Optional / When Ready)
 
 ### macOS (Apple Notarization)
-To remove Gatekeeper warnings:
-1. Enroll in the [Apple Developer Program](https://developer.apple.com/) ($99/yr).
-2. Generate a **Developer ID Application** certificate and export it as `.p12`.
-3. Add the following repository secrets in GitHub:
-   * `APPLE_CERTIFICATE`: Base64-encoded `.p12` file.
-   * `APPLE_CERTIFICATE_PASSWORD`: Password for the `.p12`.
-   * `APPLE_SIGNING_IDENTITY`: Common Name on the certificate.
-   * `APPLE_ID`: Your Apple ID email.
-   * `APPLE_PASSWORD`: App-specific password generated from appleid.apple.com.
-   * `APPLE_TEAM_ID`: Your 10-character Apple Developer Team ID.
+Version 0.15.5 and later use Developer ID signing and notarization in the tagged release workflow. The signed installer should open without the ad-hoc approval steps.
+
+- Use the protected `macos-signing` environment and the existing App Store Connect Team API key.
+- See [the signing rehearsal and release checks](MACOS_SIGNING_REHEARSAL.md) for the credential setup, required tag access, and install and upgrade tests.
+- Do not use production signing credentials in pull requests or manual unsigned dry runs.
 
 ### Windows (Authenticode Signing)
 To remove Windows SmartScreen warnings:

@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { validateRelease, verifyMacDeveloperId, normalizeMacDeveloperId } from '../.github/scripts/validate-release.mjs';
+import { validateRelease, verifyMacDeveloperId, normalizeMacDeveloperId, verifyNotarizedMacInstaller } from '../.github/scripts/validate-release.mjs';
 
 const tag = 'v0.16.0';
 const repository = 'test/api-client-reborn';
@@ -13,7 +13,7 @@ const intel = 'releases-intel.app.tar.gz';
 
 test('gives both macOS signing rehearsal jobs enough time for outer DMG notarization', () => {
   const workflow = readFileSync(new URL('../.github/workflows/macos-signing-rehearsal.yml', import.meta.url), 'utf8');
-  const script = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../.github/scripts/build-signed-macos.sh', import.meta.url), 'utf8');
   assert.match(workflow, /^    timeout-minutes: 120$/m);
   assert.match(script, /--wait --timeout 60m --output-format json/);
 });
@@ -79,7 +79,7 @@ test('normalizes the configured identity before build and passes it explicitly t
   const identity = 'Developer ID Application: Example (ABCD123456)';
   assert.equal(normalizeMacDeveloperId('  ' + identity + '\r\n'), identity);
   assert.throws(() => normalizeMacDeveloperId('Developer ID Application: Example\nInjected'), /common name/);
-  const script = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../.github/scripts/build-signed-macos.sh', import.meta.url), 'utf8');
   assert.match(script, /--verify-developer-id "\$app" "\$expected_identity"/);
   assert.ok(script.indexOf('--normalize-developer-id') < script.indexOf('build_macos_with_retry'));
 });
@@ -138,9 +138,9 @@ function fixture() {
     .map((name) => ({ name, size: 10, state: 'uploaded' }));
   const release = { tagName: tag, isDraft: true, assets };
   const architectures = { [arm]: 'arm64', [intel]: 'x86_64' };
-  const validate = (readMacSignature) => {
+  const validate = (readMacSignature, readMacInstaller) => {
     validateRelease(tag, repository, { version: tag.slice(1), platforms }, release,
-      (name) => 'signature for ' + name.slice(0, -4), (name) => architectures[name], readMacSignature);
+      (name) => 'signature for ' + name.slice(0, -4), (name) => architectures[name], readMacSignature, readMacInstaller);
   };
   return { platforms, release, architectures, validate, validateWithSignature: validate };
 }
@@ -202,4 +202,52 @@ test('rejects incomplete or inconsistent releases', () => {
   }
   const f = fixture();
   assert.throws(() => validateRelease(tag, repository, { version: '0.15.0', platforms: f.platforms }, f.release), /Updater version/);
+});
+
+test('production signing uses the reviewed tag and keeps production updater config', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../.github/scripts/build-signed-macos.sh', import.meta.url), 'utf8');
+  const rehearsal = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
+  const mac = workflow.slice(workflow.indexOf('  release-macos:'), workflow.indexOf('  validate-draft:'));
+  assert.match(mac, /environment: macos-signing/);
+  assert.match(mac, /needs: \[prepare, release\]/);
+  assert.match(mac, /max-parallel: 1/);
+  assert.match(mac, /releaseDraft: true/);
+  assert.match(mac, /tauriScript: bash .github\/scripts\/build-signed-macos.sh production/);
+  assert.match(workflow, /needs: \[release, release-macos\]/);
+  assert.match(rehearsal, /build-signed-macos.sh rehearsal/);
+  assert.match(script, /GITHUB_EVENT_NAME:-.*push.*GITHUB_REF:-.*refs\/tags\/v\*/);
+  const production = script.slice(script.indexOf('# Override only'), script.indexOf('bundle="src-tauri'));
+  assert.doesNotMatch(production, /endpoints:|pubkey:|signer generate|TAURI_SIGNING_PRIVATE_KEY=/);
+});
+
+test('requires both notarized DMG assets in a signed draft', () => {
+  const f = fixture();
+  const names = ['API.Client.Reborn_0.16.0_aarch64.dmg', 'API.Client.Reborn_0.16.0_x64.dmg'];
+  assert.throws(() => f.validate(undefined, () => {}), /Missing uploaded DMG/);
+  f.release.assets.push(...names.map(name => ({ name, size: 10, state: 'uploaded' })));
+  const verified = [];
+  f.validate(undefined, name => verified.push(name));
+  assert.deepEqual(verified, names);
+  assert.throws(() => f.validate(undefined, () => { throw Error('unstapled'); }), /unstapled/);
+});
+
+test('requires a valid signature and staple on an uploaded DMG', () => {
+  const calls = [];
+  verifyNotarizedMacInstaller('candidate.dmg', (cmd, args) => calls.push([cmd, ...args]));
+  assert.deepEqual(calls, [
+    ['codesign', '--verify', '--strict', 'candidate.dmg'],
+    ['xcrun', 'stapler', 'validate', 'candidate.dmg'],
+  ]);
+  assert.throws(() => verifyNotarizedMacInstaller('candidate.dmg', () => { throw Error('invalid'); }), /invalid/);
+});
+
+test('production signing refuses non-tag execution before accessing credentials', () => {
+  const script = new URL('../.github/scripts/build-signed-macos.sh', import.meta.url).pathname;
+  for (const [event, ref] of [['pull_request', 'refs/pull/1/merge'], ['workflow_dispatch', 'refs/heads/main'], ['push', 'refs/heads/main']]) {
+    assert.throws(() => execFileSync('bash', [script, 'production', 'build', '--target', 'aarch64-apple-darwin'], {
+      env: { ...process.env, GITHUB_EVENT_NAME: event, GITHUB_REF: ref, TARGET: 'aarch64-apple-darwin' },
+      stdio: 'pipe',
+    }));
+  }
 });
