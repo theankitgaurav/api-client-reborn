@@ -10,6 +10,8 @@ This workflow is manually run from reviewed `main`. It writes temporary Actions 
 
 ## Before the real launch
 
+Each architecture job has a 120-minute limit, including up to 60 minutes for the outer DMG notarization. After a timeout fix reaches `main`, dispatch a new run so it uses the updated workflow and script. GitHub's rerun option uses the original commit.
+
 - Use the rehearsal results to wire the signed build into the tagged, draft-only workflow. Create a versioned release candidate, preserve the production Tauri updater key and endpoint, and do not publish on the basis of the rehearsal workflow.
 - Download the candidate DMGs through a normal browser and launch on Apple silicon and Intel, without stripping quarantine or bypassing Gatekeeper.
 - The shipped v0.15.4 cannot see a draft through its GitHub latest-release endpoint. Build a test-only v0.15.4 app with just the updater endpoint overridden to a private HTTPS staging feed. Keep the production public key. Serve the real candidate archives and original signatures; rewrite only the URLs in the private manifest. Test update, relaunch, architecture, and a retained test collection on both architectures. Test the unmodified public binary only after authorized publication.
