@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { validateRelease, verifyMacDeveloperId } from '../.github/scripts/validate-release.mjs';
+import { validateRelease, verifyMacDeveloperId, normalizeMacDeveloperId } from '../.github/scripts/validate-release.mjs';
 
 const tag = 'v0.16.0';
 const repository = 'test/api-client-reborn';
@@ -75,6 +75,43 @@ test('rejects malformed signing identities before calling codesign', () => {
     );
   }
 });
+test('normalizes the configured identity before build and passes it explicitly to the verifier', () => {
+  const identity = 'Developer ID Application: Example (ABCD123456)';
+  assert.equal(normalizeMacDeveloperId('  ' + identity + '\r\n'), identity);
+  assert.throws(() => normalizeMacDeveloperId('Developer ID Application: Example\nInjected'), /common name/);
+  const script = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
+  assert.match(script, /--verify-developer-id "\$app" "\$expected_identity"/);
+  assert.ok(script.indexOf('--normalize-developer-id') < script.indexOf('build_macos_with_retry'));
+});
+
+test('retries only a busy DMG eject and stops after three attempts', () => {
+  const helper = new URL('../.github/scripts/macos-bundle-retry.sh', import.meta.url).pathname;
+  const body = [
+    'set -euo pipefail',
+    'source "$1"',
+    'tmp="$(mktemp -d)"',
+    'trap \'rm -rf "$tmp"\' EXIT',
+    'cd "$tmp"',
+    'npm() { local n=0; [[ ! -f count ]] || n="$(cat count)"; echo "$((n+1))" > count; if [[ "$2" == tauri && "$n" -ge "$SUCCESS_AFTER" ]]; then return 0; fi; echo "$FAILURE"; return 1; }',
+    'hdiutil() { [[ "$1" == info ]]; }',
+    'sleep() { :; }',
+    'status=0; build_macos_with_retry bundle log --target test || status=$?',
+    'echo "RESULT:$status:$(cat count)"',
+  ].join('\n');
+  const busy = 'hdiutil: couldn\'t eject "disk4" - Resource busy';
+  for (const [failure, successAfter, result] of [
+    [busy, '1', 'RESULT:0:2'],
+    [busy, '9', 'RESULT:1:3'],
+    ['unrelated failure', '9', 'RESULT:1:1'],
+  ]) {
+    const output = execFileSync('bash', ['-c', body, 'test', helper], {
+      env: { ...process.env, FAILURE: failure, SUCCESS_AFTER: successAfter },
+      encoding: 'utf8',
+    });
+    assert.match(output, new RegExp(result));
+  }
+});
+
 const entry = (name) => ({
   url: 'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
   signature: 'signature for ' + name,

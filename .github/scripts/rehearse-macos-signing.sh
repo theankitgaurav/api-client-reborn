@@ -8,8 +8,9 @@ set -euo pipefail
 : "${APPLE_API_KEY:?Set the App Store Connect Team key ID}"
 : "${APPLE_API_ISSUER:?Set the App Store Connect issuer ID}"
 : "${APPLE_API_PRIVATE_KEY_BASE64:?Set the App Store Connect Team key}"
-APPLE_SIGNING_IDENTITY="$(node -p 'process.env.APPLE_SIGNING_IDENTITY.trim()')"
-[[ "$APPLE_SIGNING_IDENTITY" == "Developer ID Application: "* ]]
+expected_identity="$(node .github/scripts/validate-release.mjs --normalize-developer-id)"
+readonly expected_identity
+export APPLE_SIGNING_IDENTITY="$expected_identity"
 [[ "$(uname -m)" == "$EXPECTED_ARCH" ]]
 umask 077
 
@@ -45,11 +46,12 @@ node --input-type=module -e '
     }}
   }));
 ' "$key.pub" "$config"
-npm run tauri build -- --target "$TARGET" --bundles app,dmg --config "$config"
+bundle="src-tauri/target/$TARGET/release/bundle"
+source .github/scripts/macos-bundle-retry.sh
+build_macos_with_retry "$bundle" "$tmp/build.log" --target "$TARGET" --bundles app,dmg --config "$config"
 unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
 shopt -s nullglob
-bundle="src-tauri/target/$TARGET/release/bundle"
 images=("$bundle/dmg/"*.dmg)
 archives=("$bundle/macos/"*.app.tar.gz)
 [[ "${#images[@]}" == 1 && "${#archives[@]}" == 1 ]]
@@ -71,7 +73,7 @@ xcrun stapler validate "$image"
 verify_app() {
   local app="$1" arch
   codesign --verify --deep --strict --verbose=2 "$app"
-  node .github/scripts/validate-release.mjs --verify-developer-id "$app"
+  node .github/scripts/validate-release.mjs --verify-developer-id "$app" "$expected_identity"
   xcrun stapler validate "$app"
   spctl --assess --type execute -vv "$app"
   arch="$(lipo -archs "$app/Contents/MacOS/api_client_reborn")"
