@@ -66,6 +66,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag commit is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
 
       - name: Verify tag matches project versions
         if: github.event_name == 'push'
@@ -141,17 +148,8 @@ jobs:
       # The action reads and replaces a shared latest.json; serialize its writers.
       max-parallel: 1
       matrix:
-        include:
-          - platform: 'macos-latest'
-            target: aarch64-apple-darwin
-            args: '--target aarch64-apple-darwin'
-          - platform: 'macos-latest'
-            target: x86_64-apple-darwin
-            args: '--target x86_64-apple-darwin'
-          - platform: 'ubuntu-22.04'
-            args: ''
-          - platform: 'windows-latest'
-            args: ''
+        # Tagged macOS builds run in the protected signing environment below.
+        include: ${{ fromJSON(github.event_name == 'push' && '[{"platform":"ubuntu-22.04","args":""},{"platform":"windows-latest","args":""}]' || '[{"platform":"macos-15","target":"aarch64-apple-darwin","args":"--target aarch64-apple-darwin"},{"platform":"macos-15-intel","target":"x86_64-apple-darwin","args":"--target x86_64-apple-darwin"},{"platform":"ubuntu-22.04","args":""},{"platform":"windows-latest","args":""}]') }}
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -193,7 +191,7 @@ jobs:
 
       - name: Build Tauri App & Draft Release
         if: github.event_name == 'push'
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -208,10 +206,11 @@ jobs:
 
       - name: Build Tauri App (dry run)
         if: github.event_name != 'push'
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run tauri build -- ${{ matrix.args }}
+        shell: bash
+        run: |
+          # Dry runs must not require the production updater key.
+          printf '%s\n' '{"bundle":{"createUpdaterArtifacts":false}}' > .github/dry-run-tauri.json
+          npm run tauri build -- ${{ matrix.args }} --config .github/dry-run-tauri.json
 
       - name: Upload dry-run bundles
         if: github.event_name != 'push'
@@ -222,8 +221,65 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+  release-macos:
+    # The non-Mac job finishes writing latest.json before this job starts.
+    needs: [prepare, release]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: macos-signing
+    permissions:
+      contents: write
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      # Each job updates the same draft updater manifest.
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: npm ci --legacy-peer-deps
+      - name: Sign, notarize, validate and upload to draft
+        # The verified custom build command must succeed before tauri-action uploads.
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET: ${{ matrix.target }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ vars.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_PRIVATE_KEY_BASE64: ${{ secrets.APPLE_API_PRIVATE_KEY_BASE64 }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          releaseBody: ${{ needs.prepare.outputs.release_notes }}
+          releaseDraft: true
+          prerelease: false
+          tauriScript: bash .github/scripts/build-signed-macos.sh production
+          args: --target ${{ matrix.target }}
+
   validate-draft:
-    needs: release
+    needs: [release, release-macos]
     if: github.event_name == 'push'
     # GitHub only exposes draft releases to callers with push access.
     permissions:
@@ -246,13 +302,13 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" --json tagName,isDraft,assets > "$RUNNER_TEMP/release.json"
           mkdir "$RUNNER_TEMP/updater-assets"
-          gh release download "$RELEASE_TAG" --pattern latest.json --pattern '*.sig' --pattern '*.app.tar.gz' --dir "$RUNNER_TEMP/updater-assets"
+          gh release download "$RELEASE_TAG" --pattern latest.json --pattern '*.sig' --pattern '*.app.tar.gz' --pattern '*.dmg' --dir "$RUNNER_TEMP/updater-assets"
           node .github/scripts/validate-release.mjs "$RELEASE_TAG" "$GITHUB_REPOSITORY" "$RUNNER_TEMP/updater-assets" "$RUNNER_TEMP/release.json"
           echo "Updater validation passed. Release remains a draft for manual sign-off."
 
   # Remove a draft left by a failed or cancelled run; published releases are never touched.
   cleanup:
-    needs: [prepare, release, validate-draft]
+    needs: [prepare, release, release-macos, validate-draft]
     if: ${{ (failure() || cancelled()) && github.event_name == 'push' }}
     permissions:
       contents: write

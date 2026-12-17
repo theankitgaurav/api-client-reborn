@@ -11,7 +11,7 @@ const requiredPlatforms = [
   'windows-x86_64',
 ];
 
-export function validateRelease(tag, repository, metadata, release, readSignature, readMacArchitecture, readMacSignature) {
+export function validateRelease(tag, repository, metadata, release, readSignature, readMacArchitecture, readMacSignature, readMacInstaller) {
   if (!release.isDraft || release.tagName !== tag) {
     throw new Error('Expected the matching draft release');
   }
@@ -71,6 +71,14 @@ export function validateRelease(tag, repository, metadata, release, readSignatur
     if (actual !== expected) throw new Error(name + ': expected only ' + expected + ', found ' + actual);
     if (readMacSignature) readMacSignature(name);
   }
+  if (readMacInstaller) {
+    for (const suffix of ['aarch64', 'x64']) {
+      const name = `API.Client.Reborn_${metadata.version}_${suffix}.dmg`;
+      const asset = assets.get(name);
+      if (!asset || asset.state !== 'uploaded' || !asset.size) throw new Error('Missing uploaded DMG: ' + name);
+      readMacInstaller(name);
+    }
+  }
 }
 
 // Inspect the actual executable rather than trusting the asset name. Stream one
@@ -95,7 +103,7 @@ export function readMacArchiveArchitecture(archive) {
   }
 }
 
-export function verifyMacArchiveSignature(archive) {
+export function verifyMacArchiveSignature(archive, requireNotarization = false) {
   const appRoot = 'API Client Reborn.app';
   const members = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' })
     .split('\n')
@@ -108,10 +116,20 @@ export function verifyMacArchiveSignature(archive) {
   const dir = mkdtempSync(join(tmpdir(), 'acr-signature-'));
   try {
     execFileSync('tar', ['-xzf', archive, '-C', dir]);
-    execFileSync('codesign', ['--verify', '--deep', '--strict', join(dir, appRoot)], { stdio: 'pipe' });
+    const app = join(dir, appRoot);
+    execFileSync('codesign', ['--verify', '--deep', '--strict', app], { stdio: 'pipe' });
+    if (requireNotarization) {
+      execFileSync('xcrun', ['stapler', 'validate', app], { stdio: 'pipe' });
+      execFileSync('spctl', ['--assess', '--type', 'execute', app], { stdio: 'pipe' });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+export function verifyNotarizedMacInstaller(image, run = execFileSync) {
+  run('codesign', ['--verify', '--strict', image], { stdio: 'pipe' });
+  run('xcrun', ['stapler', 'validate', image], { stdio: 'pipe' });
 }
 
 export function normalizeMacDeveloperId(identity) {
@@ -157,6 +175,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const release = JSON.parse(readFileSync(releaseFile, 'utf8'));
   validateRelease(tag, repository, metadata, release, (name) => readFileSync(join(assetDir, name), 'utf8'),
     (name) => readMacArchiveArchitecture(join(assetDir, name)),
-    (name) => verifyMacArchiveSignature(join(assetDir, name)));
+    (name) => verifyMacArchiveSignature(join(assetDir, name), true),
+    (name) => verifyNotarizedMacInstaller(join(assetDir, name)));
   console.log(`Validated updater metadata for ${tag}`);
 }

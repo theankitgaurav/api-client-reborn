@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.5] — Unreleased
+
+### Changed
+
+- Sign macOS installers and updater applications with Developer ID and notarize both architectures. Verify the signatures, staples and architecture before publication.
+- Keep the existing production updater key and update endpoint.
+
 ## [0.15.4] — 2026-12-05
 
 ### Fixed
