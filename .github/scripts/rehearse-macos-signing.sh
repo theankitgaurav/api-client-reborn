@@ -59,7 +59,7 @@ codesign --verify --strict --verbose=2 "$image"
 
 # Tauri notarizes/staples the app before bundling. Notarize and staple the outer DMG too.
 xcrun notarytool submit "$image" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" \
-  --issuer "$APPLE_API_ISSUER" --wait --timeout 15m --output-format json > "$tmp/notary-result.json"
+  --issuer "$APPLE_API_ISSUER" --wait --timeout 60m --output-format json > "$tmp/notary-result.json"
 node -e '
   const r = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
   if (r.status !== "Accepted") throw Error("DMG notarization: " + r.status + " (submission " + r.id + ")");

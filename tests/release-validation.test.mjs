@@ -7,6 +7,13 @@ const tag = 'v0.16.0';
 const repository = 'test/api-client-reborn';
 const arm = 'releases-arm.app.tar.gz';
 const intel = 'releases-intel.app.tar.gz';
+
+test('gives both macOS signing rehearsal jobs enough time for outer DMG notarization', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/macos-signing-rehearsal.yml', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../.github/scripts/rehearse-macos-signing.sh', import.meta.url), 'utf8');
+  assert.match(workflow, /^    timeout-minutes: 120$/m);
+  assert.match(script, /--wait --timeout 60m --output-format json/);
+});
 const entry = (name) => ({
   url: 'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
   signature: 'signature for ' + name,
