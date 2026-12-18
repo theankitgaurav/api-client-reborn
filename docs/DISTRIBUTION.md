@@ -12,7 +12,11 @@ Because API Client Reborn is built on **Tauri v2**, it uses the native operating
 
 * **System Requirements**: macOS 10.15 (Catalina) or newer. Current releases provide native Apple silicon and Intel installers; older releases may use a Universal binary.
 * **Prerequisites**: **None**. WebKit is built into macOS.
-* **Installation**:
+* **Install with Homebrew**:
+  ```bash
+  brew install --cask theankitgaurav/api-client-reborn/api-client-reborn
+  ```
+* **Manual installation**:
   1. Download the signed and notarized `.dmg` for your Mac from [the latest release](https://github.com/theankitgaurav/api-client-reborn/releases/latest): `aarch64` for Apple silicon or `x64` for Intel.
   2. Double-click the `.dmg` and drag `API Client Reborn.app` into your `Applications` folder.
 * **Handling Gatekeeper (for older ad-hoc signed builds)**:
@@ -48,15 +52,20 @@ Because API Client Reborn is built on **Tauri v2**, it uses the native operating
 Recommended for Ubuntu, Debian, Pop!_OS, and Linux Mint.
 ```bash
 sudo apt update
-sudo apt install ./api-client-reborn_*_amd64.deb
+sudo apt install ./API.Client.Reborn_*_amd64.deb
 ```
 `apt` will automatically download and install `libwebkit2gtk-4.1-0` and all other required dependencies.
 
-#### Option B: AppImage (`.AppImage`)
+#### Option B: Fedora / RPM Package (`.rpm`)
+```bash
+sudo dnf install ./API.Client.Reborn-*.x86_64.rpm
+```
+
+#### Option C: AppImage (`.AppImage`)
 Portable single-file executable for any distribution.
 ```bash
-chmod +x api-client-reborn_*_amd64.AppImage
-./api-client-reborn_*_amd64.AppImage
+chmod +x API.Client.Reborn_*_amd64.AppImage
+./API.Client.Reborn_*_amd64.AppImage
 ```
 > **Note for Ubuntu 22.04+ / 24.04+**: If AppImage doesn't launch due to FUSE 3, install FUSE 2:
 > ```bash
@@ -64,7 +73,7 @@ chmod +x api-client-reborn_*_amd64.AppImage
 > ```
 > Alternatively, run with:
 > ```bash
-> ./api-client-reborn_*_amd64.AppImage --appimage-extract-and-run
+> ./API.Client.Reborn_*_amd64.AppImage --appimage-extract-and-run
 > ```
 
 ---
@@ -92,7 +101,7 @@ To create and publish a new release:
 4. GitHub Actions will automatically:
    * Build separate native macOS `.dmg` and `.app.tar.gz` artifacts for Apple silicon and Intel.
    * Build **Windows** `.exe` (NSIS) and `.msi`.
-   * Build **Linux** `.deb` and `.AppImage`.
+   * Build **Linux** `.deb`, `.rpm`, and `.AppImage`.
    * Create a **Draft Release** in GitHub Releases with all artifacts attached.
 5. Review the validated draft, test fresh installation and upgrade, and publish manually only after sign-off.
 
@@ -114,12 +123,12 @@ To remove Windows SmartScreen warnings:
 
 ---
 
-## 4. Package Managers (Future Distribution Channels)
+## 4. Package Managers
 
-Once direct releases are published, the app can be submitted to community package managers:
+Homebrew is available. The other package manager options below are future distribution channels:
 
 * **macOS (Homebrew Cask)**:
-  Use a first-party cask with separate SHA-256 checksums for the signed and notarized Apple silicon and Intel DMGs. Homebrew installation should be listed in the README once the tap is published and verified.
+  Install from the first-party tap with the command above. The cask uses the signed and notarized DMGs for both architectures.
 * **Windows (Winget)**:
   Submit a manifest to the `microsoft/winget-pkgs` repository targeting the NSIS `.exe` installer.
 * **Linux (Flathub)**:
