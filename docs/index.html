@@ -88,14 +88,15 @@
       .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
       .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -.025em; text-decoration: none; white-space: nowrap; }
       .brand img { width: 30px; height: 30px; }
-      .nav-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .nav-controls { display: flex; align-items: center; gap: 2px; margin-left: auto; }
       .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
       .nav-links a { white-space: nowrap; }
       .nav-links a, .footer a { text-decoration: none; }
       .nav-links a:hover, .footer a:hover, .text-link:hover { color: var(--blue); }
-      .theme-toggle, .github-link { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border: 1px solid var(--control-line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
+      .theme-toggle, .github-link { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
       .theme-toggle[hidden], .copy-command[hidden] { display: none; }
-      .theme-toggle:hover, .github-link:hover, .copy-command:hover { border-color: var(--control-hover-line); background: var(--control-hover); }
+      .theme-toggle:hover, .github-link:hover { color: var(--blue); }
+      .copy-command:hover { border-color: var(--control-hover-line); background: var(--control-hover); }
       .theme-toggle svg, .github-link svg { width: 18px; height: 18px; }
       .github-link { text-decoration: none; }
       .theme-toggle .sun, :root[data-theme="dark"] .theme-toggle .moon { display: none; }
