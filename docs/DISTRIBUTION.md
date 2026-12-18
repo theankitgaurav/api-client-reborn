@@ -13,7 +13,7 @@ Because API Client Reborn is built on **Tauri v2**, it uses the native operating
 * **System Requirements**: macOS 10.15 (Catalina) or newer. Current releases provide native Apple silicon and Intel installers; older releases may use a Universal binary.
 * **Prerequisites**: **None**. WebKit is built into macOS.
 * **Installation**:
-  1. Download the `.dmg` file from the [Releases](https://github.com/theankitgaurav/api-client-reborn/releases) page.
+  1. Download the signed and notarized `.dmg` for your Mac from [the latest release](https://github.com/theankitgaurav/api-client-reborn/releases/latest): `aarch64` for Apple silicon or `x64` for Intel.
   2. Double-click the `.dmg` and drag `API Client Reborn.app` into your `Applications` folder.
 * **Handling Gatekeeper (for older ad-hoc signed builds)**:
   * If macOS displays an *"unidentified developer"* warning, right-click (or Control-click) `API Client Reborn.app` in `/Applications` and select **Open**, then click **Open** in the dialog. You can also approve it under **System Settings → Privacy & Security**.
@@ -119,18 +119,7 @@ To remove Windows SmartScreen warnings:
 Once direct releases are published, the app can be submitted to community package managers:
 
 * **macOS (Homebrew Cask)**:
-  Create a formula pointing to the GitHub Release `.dmg` with the SHA-256 checksum:
-  ```ruby
-  cask "api-client-reborn" do
-    version "0.5.0"
-    sha256 "<SHA256_OF_DMG>"
-    url "https://github.com/theankitgaurav/api-client-reborn/releases/download/v#{version}/api-client-reborn_#{version}_universal.dmg"
-    name "API Client Reborn"
-    desc "Lightweight native API client and cURL playground"
-    homepage "https://github.com/theankitgaurav/api-client-reborn"
-    app "API Client Reborn.app"
-  end
-  ```
+  Use a first-party cask with separate SHA-256 checksums for the signed and notarized Apple silicon and Intel DMGs. Homebrew installation should be listed in the README once the tap is published and verified.
 * **Windows (Winget)**:
   Submit a manifest to the `microsoft/winget-pkgs` repository targeting the NSIS `.exe` installer.
 * **Linux (Flathub)**:
