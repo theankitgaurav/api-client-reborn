@@ -28,7 +28,7 @@
 
 API Client Reborn is a Rust-powered, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, save them as readable files, and let Git, shell scripts, and coding agents use the same workspace. It’s open source (MIT) and runs on macOS, Windows, and Linux.
 
-- **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.1 universal macOS installer](https://github.com/theankitgaurav/api-client-reborn/releases/expanded_assets/v0.15.1) is 17.4 MB.
+- **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.5 macOS downloads](https://github.com/theankitgaurav/api-client-reborn/releases/tag/v0.15.5) are 8.51 MB for Apple silicon and 8.99 MB for Intel.
 - **Large responses, responsive UI.** Write large HTTP responses and gRPC stream data to disk, and inspect a bounded preview instead of rendering the entire payload in the app.
 - **Local files, Git-native collections.** No cloud account is required. Save shareable requests as readable `.curl` and `.grpcurl` files, then review and version them with your existing Git workflow.
 - **From desktop to CLI and agents.** Export collections as shell scripts that run with `curl` and `grpcurl`, or use the [built-in MCP server](docs/MCP_GUIDE.md) to let a coding agent find, run, and save requests in your workspace.
@@ -41,16 +41,14 @@ Download the latest release for macOS, Windows, or Linux from [**GitHub Releases
 
 | Platform | Package |
 | :--- | :--- |
-| **macOS** | `.dmg` for Apple silicon or Intel (universal in older releases) |
+| **macOS** | Signed and notarized `.dmg` for Apple silicon or Intel |
 | **Windows** | x64 `.exe` (NSIS) or `.msi` |
 | **Linux** | x86_64 `.deb` or `.AppImage` |
 
 ### macOS
-1. Open the downloaded `.dmg` and drag **API Client Reborn** to `/Applications`.
-2. For ad-hoc signed builds, if Gatekeeper prompts about an unidentified developer, right-click the app in `/Applications` and choose **Open**, or approve it under **System Settings → Privacy & Security**. As a last resort, remove only the download quarantine attribute:
-   ```bash
-   xattr -dr com.apple.quarantine "/Applications/API Client Reborn.app"
-   ```
+Download the DMG for your Mac: `aarch64` for Apple silicon or `x64` for Intel. Open it and drag **API Client Reborn** to **Applications**. The current macOS installers are Developer ID signed and notarized.
+
+Using an older release? See the [legacy macOS installation notes](docs/DISTRIBUTION.md#macos).
 
 ### Windows
 Run the `.exe` or `.msi` installer. The app requires Microsoft Edge WebView2 Evergreen Runtime, pre-installed on Windows 11 and updated Windows 10.
