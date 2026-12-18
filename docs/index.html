@@ -50,6 +50,7 @@
         --image-line: #cfd9e7;
         --shadow: rgba(35, 57, 91, .1);
         --agent-bg: #edf4ff;
+        --success: #187347;
       }
       :root[data-theme="dark"] {
         color-scheme: dark;
@@ -74,6 +75,7 @@
         --image-line: #3b4657;
         --shadow: rgba(0, 0, 0, .28);
         --agent-bg: #151f30;
+        --success: #70d6a2;
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -86,10 +88,10 @@
       .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
       .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -.025em; text-decoration: none; white-space: nowrap; }
       .brand img { width: 30px; height: 30px; }
-      .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
+      .nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; font-size: 13px; font-weight: 600; }
+      .nav-links a { white-space: nowrap; }
       .nav-links a, .footer a { text-decoration: none; }
       .nav-links a:hover, .footer a:hover, .text-link:hover { color: var(--blue); }
-      .nav-links .nav-cta { padding: 9px 14px; border: 1px solid var(--control-line); border-radius: 7px; color: var(--blue-dark); background: var(--surface); }
       .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border: 1px solid var(--control-line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
       .theme-toggle[hidden], .copy-command[hidden] { display: none; }
       .theme-toggle:hover, .copy-command:hover { border-color: var(--control-hover-line); background: var(--control-hover); }
@@ -126,8 +128,7 @@
       .section-heading p, .split p, .closing p { margin: 0; }
       .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
       .card { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
-      .card-number { color: var(--blue); font: 700 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
-      .card h3 { margin: 18px 0 8px; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+      .card h3 { margin: 4px 0 8px; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
       .card p { margin: 0; font-size: 14px; }
       .split { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 72px; }
       .split-copy p + p { margin-top: 14px; }
@@ -141,16 +142,13 @@
       .agent-section .section { border: 0; }
       .agent-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
       .agent-tools li { padding: 4px 8px; border: 1px solid var(--accent-line); border-radius: 5px; background: var(--surface); color: var(--blue-dark); font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
-      .feature-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; }
-      .feature-item { padding: 19px 0; border-top: 1px solid var(--line); }
-      .feature-item h3 { margin: 0 0 5px; font-size: 15px; }
-      .feature-item p { margin: 0; font-size: 14px; }
       .platforms .card { display: flex; flex-direction: column; }
       .platforms .card h3 { margin-top: 4px; }
       .install-label { margin: 16px 0 6px; color: var(--ink); font-size: 12px; font-weight: 700; }
       .install-command { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
       .install-command code { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--code); font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
-      .copy-command { flex-shrink: 0; padding: 4px 8px; border: 1px solid var(--control-line); border-radius: 5px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 11px; line-height: 1.4; font-weight: 600; cursor: pointer; }
+      .copy-command { flex-shrink: 0; min-width: 70px; padding: 4px 8px; border: 1px solid var(--control-line); border-radius: 5px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 11px; line-height: 1.4; font-weight: 600; cursor: pointer; }
+      .copy-command[data-copied="true"] { color: var(--success); }
       .installer-links { display: grid; gap: 8px; padding: 0; margin: 16px 0 0; list-style: none; }
       .installer-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border: 1px solid var(--control-line); border-radius: 6px; color: var(--blue-dark); font-size: 13px; font-weight: 650; text-decoration: none; }
       .installer-links a:hover { border-color: var(--control-hover-line); background: var(--control-hover); }
@@ -173,14 +171,14 @@
       }
       @media (max-width: 600px) {
         .shell { width: calc(100% - 32px); }
-        .nav { min-height: 66px; }
-        .nav-links { gap: 10px; }
-        .nav-links a:not(.nav-cta) { display: none; }
+        .nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 8px; padding-block: 12px; }
+        .nav-links { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-left: 0; }
+        .theme-toggle { grid-row: 1; grid-column: 2; justify-self: end; }
         .hero { padding: 57px 0 60px; }
         .hero-copy { font-size: 16px; }
         .showcase { margin-top: 36px; }
         .section { padding: 65px 0; }
-        .grid, .feature-list { grid-template-columns: 1fr; }
+        .grid { grid-template-columns: 1fr; }
         .card { padding: 20px; }
         .closing { padding: 25px; }
         .footer { flex-direction: column; }
@@ -191,7 +189,6 @@
         .brand { font-size: 13px; gap: 6px; }
         .brand img { width: 26px; height: 26px; }
         .nav-links { gap: 6px; }
-        .nav-links .nav-cta { padding: 8px; }
       }
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
@@ -202,15 +199,14 @@
       <a class="brand" href="#top"><img src="app-icon.svg" width="30" height="30" alt="" />API Client Reborn</a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#features">Features</a>
-        <a href="#local-first">Workflows</a>
+        <a href="#local-first">Workspaces</a>
         <a href="#mcp">AI agents</a>
         <a href="https://github.com/theankitgaurav/api-client-reborn">GitHub</a>
-        <a class="nav-cta" href="#download">Download <span aria-hidden="true">↗</span></a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch theme" hidden>
-          <svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
-          <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-        </button>
       </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch theme" hidden>
+        <svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
+        <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      </button>
     </header>
 
     <main id="top">
@@ -240,15 +236,19 @@
 
       <section class="shell section" id="features" aria-labelledby="features-title">
         <div class="section-heading">
-          <div class="kicker">The everyday API loop</div>
-          <h2 id="features-title">One workspace for people, Git, scripts, and agents.</h2>
-          <p>Build a request once, then keep it useful everywhere your API work happens.</p>
+          <div class="kicker">Features</div>
+          <h2 id="features-title">Build, test, and automate API requests.</h2>
+          <p>One local workspace for your desktop, terminal, Git, and AI agents.</p>
         </div>
         <div class="grid">
-          <article class="card"><span class="card-number">01 / BUILD</span><h3>HTTP and gRPC</h3><p>Compose HTTP requests or call gRPC services using reflection or local proto files. Inspect responses without leaving your workspace.</p></article>
-          <article class="card"><span class="card-number">02 / KEEP</span><h3>Requests as files</h3><p>Save requests as readable files, organize them beside your code, and review changes with your existing Git tools.</p></article>
-          <article class="card"><span class="card-number">03 / RUN</span><h3>One workspace, three interfaces</h3><p>Use the desktop app, export shell scripts, or connect an AI agent through MCP to discover and run the same requests.</p></article>
+          <article class="card"><h3>Lightweight desktop app</h3><p>Rust handles requests. Tauri uses your system webview instead of a separate browser runtime. Both <a href="#download">macOS installers</a> are under 9 MiB.</p></article>
+          <article class="card"><h3>HTTP and gRPC</h3><p>Send HTTP requests with headers and multipart uploads. Save file responses. Call gRPC services with reflection, local proto files, metadata, and TLS.</p></article>
+          <article class="card"><h3>Git-native workspaces</h3><p>Save requests as readable files alongside your code. Organize environments and review changes in Git.</p></article>
+          <article class="card"><h3>CLI and MCP</h3><p>Export collections as shell scripts or let AI agents discover and run saved requests through MCP.</p></article>
+          <article class="card"><h3>Scripts and tests</h3><p>Use supported Postman-style scripts and assertions. Import Postman v2.1 collections and environments.</p></article>
+          <article class="card"><h3>Large responses and streams</h3><p>Inspect large HTTP responses, SSE, and gRPC streams with disk-backed storage and a bounded preview.</p></article>
         </div>
+        <p class="note"><strong>Coming soon:</strong> First-class GraphQL requests.</p>
       </section>
 
       <section class="shell section split" id="local-first" aria-labelledby="local-title">
@@ -292,21 +292,6 @@ api_client_reborn mcp \
           </div>
         </section>
       </div>
-
-      <section class="shell section" aria-labelledby="protocols-title">
-        <div class="section-heading">
-          <div class="kicker">Rust-powered · Native desktop</div>
-          <h2 id="protocols-title">Rust speed. Native footprint. Everyday API work.</h2>
-          <p>A Rust engine handles requests. Tauri uses your operating system’s webview rather than shipping a separate browser runtime. The <a href="https://github.com/theankitgaurav/api-client-reborn/releases/tag/v0.15.5">v0.15.5 macOS downloads</a> are 8.51 MB for Apple silicon and 8.99 MB for Intel.</p>
-        </div>
-        <div class="feature-list">
-          <article class="feature-item"><h3>HTTP requests</h3><p>Work with headers, bodies, multipart uploads, environments and response downloads.</p></article>
-          <article class="feature-item"><h3>gRPC calls</h3><p>Use unary and streaming RPCs, server reflection or local proto files, with metadata and TLS controls.</p></article>
-          <article class="feature-item"><h3>Large responses and live streams</h3><p>Inspect large HTTP responses, SSE and gRPC streams with disk-backed storage and a bounded preview.</p></article>
-          <article class="feature-item"><h3>Scripts and tests</h3><p>Use supported Postman-style scripts and assertions; import Postman v2.1 collections and environments.</p></article>
-        </div>
-        <p class="note"><strong>Coming soon:</strong> First-class GraphQL requests.</p>
-      </section>
 
       <section class="shell section" id="download" aria-labelledby="download-title">
         <div class="section-heading">
@@ -409,14 +394,25 @@ api_client_reborn mcp \
         const copy = document.getElementById('copy-command');
         const command = document.getElementById('brew-command');
         const status = document.getElementById('copy-status');
+        let copyResetTimer;
+        function resetCopyFeedback() {
+          clearTimeout(copyResetTimer);
+          copy.textContent = 'Copy';
+          delete copy.dataset.copied;
+          status.textContent = '';
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           copy.hidden = false;
           copy.addEventListener('click', async () => {
             try {
               await navigator.clipboard.writeText(command.textContent);
-              copy.textContent = 'Copied';
+              clearTimeout(copyResetTimer);
+              copy.textContent = '✓ Copied';
+              copy.dataset.copied = 'true';
               status.textContent = 'Homebrew command copied.';
+              copyResetTimer = setTimeout(resetCopyFeedback, 2000);
             } catch {
+              resetCopyFeedback();
               const range = document.createRange();
               range.selectNodeContents(command);
               const selection = window.getSelection();
@@ -425,7 +421,6 @@ api_client_reborn mcp \
               status.textContent = 'Command selected. Copy it manually.';
             }
           });
-          copy.addEventListener('blur', () => { copy.textContent = 'Copy'; });
         }
       })();
     </script>
