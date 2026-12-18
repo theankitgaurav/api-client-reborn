@@ -5,7 +5,7 @@
 <h1 align="center">API Client Reborn</h1>
 
 <p align="center">
-  <strong>A lightweight API client for humans and AI agents.</strong>
+  <strong>A lightweight API client for developers and AI agents.</strong>
 </p>
 
 <p align="center">
@@ -26,9 +26,9 @@
 
 ---
 
-API Client Reborn is a Rust-powered, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, save them as readable files, and let Git, shell scripts, and coding agents use the same workspace. It’s open source (MIT) and runs on macOS, Windows, and Linux.
+API Client Reborn is a Rust-powered, local-first desktop client for HTTP and gRPC. Send and inspect requests in the app, save them as readable files, and let Git, shell scripts, and coding agents use the same workspace. It is free and open source (MIT). No account is required. It runs on macOS, Windows, and Linux.
 
-- **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.5 macOS downloads](https://github.com/theankitgaurav/api-client-reborn/releases/tag/v0.15.5) are 8.51 MB for Apple silicon and 8.99 MB for Intel.
+- **Rust-powered desktop app.** A Rust request engine handles HTTP, gRPC, and streaming. Tauri uses the operating system’s webview instead of bundling a browser runtime. The [v0.15.5 macOS downloads](https://github.com/theankitgaurav/api-client-reborn/releases/tag/v0.15.5) are under 9 MiB each.
 - **Large responses, responsive UI.** Write large HTTP responses and gRPC stream data to disk, and inspect a bounded preview instead of rendering the entire payload in the app.
 - **Local files, Git-native collections.** No cloud account is required. Save shareable requests as readable `.curl` and `.grpcurl` files, then review and version them with your existing Git workflow.
 - **From desktop to CLI and agents.** Export collections as shell scripts that run with `curl` and `grpcurl`, or use the [built-in MCP server](docs/MCP_GUIDE.md) to let a coding agent find, run, and save requests in your workspace.
@@ -37,32 +37,61 @@ API Client Reborn is a Rust-powered, local-first desktop client for HTTP and gRP
 
 ## 📥 Installation
 
-Download the latest release for macOS, Windows, or Linux from [**GitHub Releases**](https://github.com/theankitgaurav/api-client-reborn/releases/latest).
-
-| Platform | Package |
-| :--- | :--- |
-| **macOS** | Signed and notarized `.dmg` for Apple silicon or Intel |
-| **Windows** | x64 `.exe` (NSIS) or `.msi` |
-| **Linux** | x86_64 `.deb` or `.AppImage` |
+Download v0.15.5 below or visit the [download page](https://theankitgaurav.github.io/api-client-reborn/#download). For newer versions, see [GitHub Releases](https://github.com/theankitgaurav/api-client-reborn/releases/latest).
 
 ### macOS
-Download the DMG for your Mac: `aarch64` for Apple silicon or `x64` for Intel. Open it and drag **API Client Reborn** to **Applications**. The current macOS installers are Developer ID signed and notarized.
+
+The Apple silicon and Intel installers are Developer ID signed and notarized.
+
+Install with Homebrew:
+
+```bash
+brew install --cask theankitgaurav/api-client-reborn/api-client-reborn
+```
+
+Or download the DMG for your Mac:
+
+- [Apple silicon (.dmg)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_aarch64.dmg)
+- [Intel (.dmg)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_x64.dmg)
+
+Open the DMG and drag **API Client Reborn** to **Applications**.
 
 Using an older release? See the [legacy macOS installation notes](docs/DISTRIBUTION.md#macos).
 
 ### Windows
-Run the `.exe` or `.msi` installer. The app requires Microsoft Edge WebView2 Evergreen Runtime, pre-installed on Windows 11 and updated Windows 10.
+
+- [Setup installer (.exe)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_x64-setup.exe)
+- [MSI installer (.msi)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_x64_en-US.msi)
+
+Run the 64-bit installer and follow the prompts. The app requires Microsoft Edge WebView2 Evergreen Runtime, pre-installed on Windows 11 and updated Windows 10.
 
 ### Linux
-Install the `.deb` on Ubuntu / Debian:
+
+Download the 64-bit package for your distribution:
+
+- [Debian / Ubuntu (.deb)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_amd64.deb)
+- [Fedora / RPM (.rpm)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn-0.15.5-1.x86_64.rpm)
+- [AppImage (.AppImage)](https://github.com/theankitgaurav/api-client-reborn/releases/download/v0.15.5/API.Client.Reborn_0.15.5_amd64.AppImage)
+
+From your download directory, install the appropriate package.
+
+Debian / Ubuntu:
+
 ```bash
-sudo apt update
-sudo apt install ./api-client-reborn_*_amd64.deb
+sudo apt install ./API.Client.Reborn_0.15.5_amd64.deb
 ```
-Or make the AppImage executable and run it:
+
+Fedora:
+
 ```bash
-chmod +x api-client-reborn_*_amd64.AppImage
-./api-client-reborn_*_amd64.AppImage
+sudo dnf install ./API.Client.Reborn-0.15.5-1.x86_64.rpm
+```
+
+AppImage:
+
+```bash
+chmod +x ./API.Client.Reborn_0.15.5_amd64.AppImage
+./API.Client.Reborn_0.15.5_amd64.AppImage
 ```
 
 For system prerequisites, distribution instructions, and code signing information, see [**docs/DISTRIBUTION.md**](docs/DISTRIBUTION.md).
