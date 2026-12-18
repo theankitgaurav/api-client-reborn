@@ -5,7 +5,7 @@
 <h1 align="center">API Client Reborn</h1>
 
 <p align="center">
-  <strong>A fast API client for humans and AI agents.</strong>
+  <strong>A lightweight API client for humans and AI agents.</strong>
 </p>
 
 <p align="center">
